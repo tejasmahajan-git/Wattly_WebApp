@@ -1,0 +1,3418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wattly — Indian Consumer Electronics Prototype &amp; DM Inspector</title>
+<style>
+  :root {
+    --blue: #2563EB;
+    --blue-dark: #1D4ED8;
+    --blue-light: #EFF6FF;
+    --slate: #0F172A;
+    --slate-700: #334155;
+    --slate-500: #64748B;
+    --slate-300: #CBD5E1;
+    --slate-100: #F1F5F9;
+    --bg: #F8FAFC;
+    --white: #FFFFFF;
+    --emerald: #10B981;
+    --emerald-bg: #ECFDF5;
+    --amber: #F59E0B;
+    --amber-bg: #FFFBEB;
+    --rose: #EF4444;
+    --rose-bg: #FEF2F2;
+    --purple: #7C3AED;
+    --purple-bg: #F5F3FF;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font);
+    background: linear-gradient(145deg, #E2E8F0 0%, #F1F5F9 50%, #E0E7FF 100%);
+    min-height: 100vh;
+    color: var(--slate);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px 20px 28px;
+  }
+
+  /* ==================== OUTER CONTROL BAR ==================== */
+  .studio-header {
+    width: 100%;
+    max-width: 1120px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(203, 213, 225, 0.9);
+    border-radius: 16px;
+    padding: 12px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+    margin-bottom: 18px;
+  }
+
+  .studio-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .studio-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #2563EB, #1E40AF);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 800;
+    font-size: 16px;
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
+  }
+
+  .screen-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--slate);
+    color: #fff;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+  .screen-badge .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--emerald);
+  }
+
+  .studio-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .ctrl-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .ctrl-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--slate-500);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .screen-select {
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--slate);
+    background: var(--white);
+    border: 1.5px solid var(--slate-300);
+    border-radius: 10px;
+    padding: 7px 12px;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .screen-select:focus, .screen-select:hover { border-color: var(--blue); }
+
+  .nav-step-btns {
+    display: flex;
+    gap: 4px;
+  }
+  .step-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    border: 1.5px solid var(--slate-300);
+    background: var(--white);
+    color: var(--slate);
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+  .step-btn:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-light); }
+
+  /* DM Toggle Switch */
+  .dm-toggle-wrap {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    background: var(--slate-100);
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1.5px solid var(--slate-300);
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.2s;
+  }
+  .dm-toggle-wrap.active {
+    background: #EEF2FF;
+    border-color: var(--blue);
+  }
+  .dm-toggle-text {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--slate);
+  }
+  .switch-track {
+    width: 38px;
+    height: 22px;
+    border-radius: 999px;
+    background: #94A3B8;
+    position: relative;
+    transition: background 0.2s;
+  }
+  .dm-toggle-wrap.active .switch-track { background: var(--blue); }
+  .switch-knob {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    transition: transform 0.2s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+  }
+  .dm-toggle-wrap.active .switch-knob { transform: translateX(16px); }
+
+  /* ==================== STAGE LAYOUT ==================== */
+  .stage {
+    width: 100%;
+    max-width: 1120px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  /* ==================== PHONE FRAME (390x844px) ==================== */
+  .phone-shell {
+    padding: 12px;
+    background: #0F172A;
+    border-radius: 48px;
+    box-shadow: 0 25px 60px -12px rgba(15, 23, 42, 0.35), 0 0 0 2px #334155;
+    flex-shrink: 0;
+  }
+
+  .phone-viewport {
+    width: 390px;
+    height: 844px;
+    background: var(--bg);
+    border-radius: 38px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  .status-bar {
+    height: 36px;
+    background: var(--white);
+    padding: 0 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--slate);
+    flex-shrink: 0;
+    border-bottom: 1px solid rgba(226, 232, 240, 0.6);
+    position: relative;
+    z-index: 20;
+  }
+  .dynamic-island {
+    width: 92px;
+    height: 22px;
+    background: #0F172A;
+    border-radius: 999px;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    top: 7px;
+  }
+
+  .app-scroll {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+    background: var(--bg);
+    position: relative;
+  }
+  .app-scroll::-webkit-scrollbar { width: 4px; }
+  .app-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
+
+  /* ==================== DM INSPECTOR DRAWER ==================== */
+  .dm-panel {
+    width: 380px;
+    max-width: 100%;
+    background: var(--white);
+    border-radius: 20px;
+    border: 1.5px solid #C7D2FE;
+    box-shadow: 0 20px 35px -10px rgba(37, 99, 235, 0.14);
+    overflow: hidden;
+    display: none;
+    animation: fadeSlide 0.2s ease;
+  }
+  .dm-panel.visible { display: block; }
+
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .dm-panel-head {
+    background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 100%);
+    color: #fff;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .dm-panel-title {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+  .obj-pill {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .obj-Acquisition { background: #DBEAFE; color: #1E40AF; }
+  .obj-Conversion { background: #D1FAE5; color: #065F46; }
+  .obj-UX { background: #EDE9FE; color: #5B21B6; }
+  .obj-Retention { background: #FEF3C7; color: #92400E; }
+
+  .dm-panel-body {
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .dm-row {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 11px;
+    padding: 9px 11px;
+  }
+  .dm-k {
+    font-size: 10.5px;
+    font-weight: 800;
+    color: var(--slate-500);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 3px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .dm-v {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--slate);
+    word-break: break-word;
+    line-height: 1.4;
+  }
+  .dm-code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.5px;
+    color: #1D4ED8;
+    background: #EFF6FF;
+    padding: 3px 6px;
+    border-radius: 6px;
+    display: inline-block;
+    margin-top: 2px;
+  }
+  .dm-tag {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    margin: 2px 3px 0 0;
+  }
+  .dm-tag-green { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
+  .dm-tag-amber { background: #FFFBEB; color: #B45309; border: 1px solid #FDE68A; }
+  .dm-tag-purple { background: #F5F3FF; color: #6D28D9; border: 1px solid #DDD6FE; }
+  .dm-tag-blue { background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
+
+  /* Ad-Ready Slot Highlighting when DM Inspector is ON */
+  .ad-slot {
+    position: relative;
+    transition: all 0.2s;
+  }
+  .ad-badge-dm {
+    display: none;
+    position: absolute;
+    top: -8px;
+    right: 8px;
+    background: #7C3AED;
+    color: #fff;
+    font-size: 9.5px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 6px;
+    letter-spacing: 0.04em;
+    z-index: 15;
+    box-shadow: 0 2px 6px rgba(124, 58, 237, 0.35);
+  }
+  body.dm-on .ad-slot {
+    outline: 2px dashed #7C3AED;
+    outline-offset: 2px;
+    background-image: linear-gradient(to bottom right, rgba(124, 58, 237, 0.04), rgba(37, 99, 235, 0.04));
+  }
+  body.dm-on .ad-badge-dm { display: inline-block; }
+
+  /* ==================== COMMON IN-APP UI COMPONENTS ==================== */
+  .app-topbar {
+    background: var(--white);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 1px solid #E2E8F0;
+    position: sticky;
+    top: 0;
+    z-index: 18;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid #E2E8F0;
+    background: var(--white);
+    color: var(--slate);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    font-size: 16px;
+  }
+  .icon-btn:hover { background: var(--slate-100); }
+  .wattly-wordmark {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 800;
+    font-size: 17px;
+    color: var(--slate);
+    letter-spacing: -0.02em;
+  }
+  .wattly-mark {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: var(--blue);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 900;
+  }
+  .topbar-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--slate);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .cart-pill-btn {
+    position: relative;
+    background: var(--slate-100);
+    border: none;
+    border-radius: 10px;
+    padding: 6px 10px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--slate);
+    cursor: pointer;
+  }
+  .cart-count-badge {
+    background: var(--blue);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    min-width: 17px;
+    height: 17px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+  }
+
+  .section { padding: 12px 14px; }
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .section-title { font-size: 14.5px; font-weight: 800; color: var(--slate); }
+  .section-link {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--blue);
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
+
+  .card {
+    background: var(--white);
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+    padding: 12px;
+  }
+
+  .btn {
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 700;
+    border-radius: 11px;
+    padding: 10px 14px;
+    cursor: pointer;
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.15s;
+  }
+  .btn-primary { background: var(--blue); color: #fff; }
+  .btn-primary:hover { background: var(--blue-dark); }
+  .btn-dark { background: var(--slate); color: #fff; }
+  .btn-outline { background: var(--white); color: var(--slate); border: 1.5px solid #CBD5E1; }
+  .btn-outline:hover { border-color: var(--blue); color: var(--blue); }
+  .btn-emerald { background: var(--emerald); color: #fff; }
+  .btn-sm { padding: 6px 10px; font-size: 11.5px; border-radius: 8px; }
+  .btn-block { width: 100%; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 6px;
+  }
+  .badge-emerald { background: var(--emerald-bg); color: #047857; }
+  .badge-blue { background: var(--blue-light); color: var(--blue-dark); }
+  .badge-amber { background: var(--amber-bg); color: #B45309; }
+  .badge-slate { background: var(--slate-100); color: var(--slate-700); }
+  .badge-rose { background: var(--rose-bg); color: #B91C1C; }
+
+  .rating-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: #065F46;
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+
+  .price-row { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+  .price-now { font-size: 15px; font-weight: 800; color: var(--slate); }
+  .price-mrp { font-size: 11.5px; color: var(--slate-500); text-decoration: line-through; }
+  .price-off { font-size: 11px; font-weight: 700; color: var(--emerald); }
+
+  /* Bottom App Navigation */
+  .bottom-nav {
+    height: 60px;
+    background: var(--white);
+    border-top: 1px solid #E2E8F0;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    flex-shrink: 0;
+    z-index: 20;
+    padding: 0 4px;
+  }
+  .bnav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    background: none;
+    border: none;
+    color: var(--slate-500);
+    font-size: 10.5px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 6px 10px;
+    border-radius: 10px;
+  }
+  .bnav-item.active { color: var(--blue); font-weight: 800; }
+  .bnav-icon { font-size: 17px; line-height: 1; }
+
+  /* Sticky Checkout / PDP Bar */
+  .sticky-cta-bar {
+    background: var(--white);
+    border-top: 1px solid #E2E8F0;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    z-index: 22;
+    box-shadow: 0 -4px 12px rgba(15, 23, 42, 0.06);
+  }
+
+  /* Product Grids & Cards */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .prod-card {
+    background: var(--white);
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.12s;
+    position: relative;
+  }
+  .prod-card:hover { box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08); }
+  .prod-thumb {
+    height: 104px;
+    background: #F8FAFC;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    position: relative;
+  }
+  .prod-name {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--slate);
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 32px;
+  }
+  .prod-spec-mini {
+    font-size: 10.5px;
+    color: var(--slate-500);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Horizontal scroll row */
+  .h-scroll {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .h-scroll::-webkit-scrollbar { height: 3px; }
+  .h-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
+
+  /* Fake Search Bar */
+  .search-trigger {
+    flex: 1;
+    background: var(--slate-100);
+    border: 1px solid #E2E8F0;
+    border-radius: 11px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--slate-500);
+    cursor: text;
+  }
+
+  /* Hero Banner */
+  .hero-banner {
+    background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 65%, #2563EB 100%);
+    color: #fff;
+    border-radius: 16px;
+    padding: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-pill {
+    display: inline-block;
+    background: rgba(245, 158, 11, 0.2);
+    border: 1px solid rgba(251, 191, 36, 0.5);
+    color: #FCD34D;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+
+  /* Category Grid */
+  .cat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .cat-tile {
+    background: var(--white);
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 10px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    text-align: center;
+  }
+  .cat-tile:hover { border-color: var(--blue); background: var(--blue-light); }
+  .cat-tile span { font-size: 11px; font-weight: 700; color: var(--slate); line-height: 1.2; }
+
+  /* Filter Chips */
+  .chip-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; max-width: 100%; min-width: 0; }
+  .h-scroll {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .section { padding: 12px 14px; max-width: 100%; }
+  .section > * { min-width: 0; }
+  .chip {
+    white-space: nowrap;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1px solid #CBD5E1;
+    background: var(--white);
+    color: var(--slate-700);
+    cursor: pointer;
+  }
+  .chip.active {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #fff;
+  }
+
+  /* Forms & Inputs */
+  .input {
+    width: 100%;
+    font-family: var(--font);
+    font-size: 13px;
+    padding: 9px 11px;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 10px;
+    outline: none;
+    background: var(--white);
+    color: var(--slate);
+  }
+  .input:focus { border-color: var(--blue); }
+  .form-label { display: block; font-size: 11.5px; font-weight: 700; color: var(--slate-700); margin-bottom: 4px; }
+
+  /* Accordion / FAQ */
+  .faq-item {
+    border: 1px solid #E2E8F0;
+    border-radius: 11px;
+    background: var(--white);
+    overflow: hidden;
+    margin-bottom: 7px;
+  }
+  .faq-q {
+    width: 100%;
+    background: none;
+    border: none;
+    padding: 10px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--slate);
+    text-align: left;
+    cursor: pointer;
+  }
+  .faq-a {
+    padding: 0 12px 10px;
+    font-size: 12px;
+    color: var(--slate-700);
+    line-height: 1.45;
+    display: none;
+  }
+  .faq-item.open .faq-a { display: block; }
+
+  /* Timeline */
+  .timeline { display: flex; flex-direction: column; gap: 0; padding-left: 6px; }
+  .tl-step { display: flex; gap: 12px; position: relative; padding-bottom: 18px; }
+  .tl-step:last-child { padding-bottom: 0; }
+  .tl-line {
+    position: absolute;
+    left: 11px;
+    top: 24px;
+    bottom: 0;
+    width: 2px;
+    background: #E2E8F0;
+  }
+  .tl-step.done .tl-line { background: var(--emerald); }
+  .tl-step:last-child .tl-line { display: none; }
+  .tl-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #E2E8F0;
+    color: var(--slate-500);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 800;
+    flex-shrink: 0;
+    z-index: 2;
+  }
+  .tl-step.done .tl-dot { background: var(--emerald); color: #fff; }
+  .tl-step.current .tl-dot { background: var(--blue); color: #fff; box-shadow: 0 0 0 4px #DBEAFE; }
+
+  /* Toast */
+  .app-toast {
+    position: absolute;
+    bottom: 72px;
+    left: 14px;
+    right: 14px;
+    background: var(--slate);
+    color: #fff;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.3);
+    z-index: 50;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(10px);
+    transition: all 0.2s;
+  }
+  .app-toast.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
+
+  /* Spec Compare Table */
+  .cmp-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  .cmp-table th, .cmp-table td {
+    border: 1px solid #E2E8F0;
+    padding: 7px 6px;
+    text-align: left;
+    vertical-align: top;
+  }
+  .cmp-table th { background: #F8FAFC; font-weight: 700; color: var(--slate); }
+  .cmp-win { color: #047857; font-weight: 700; background: #ECFDF5; }
+
+  /* Play Store & SERP Cards */
+  .serp-card {
+    background: #fff;
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+    padding: 12px;
+    box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+  }
+  .play-card {
+    background: #fff;
+    border: 1px solid #E2E8F0;
+    border-radius: 16px;
+    padding: 14px;
+  }
+
+  /* Responsive adjustment for narrow desktop/tablet */
+  @media (max-width: 840px) {
+    .dm-panel { width: 390px; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ==================== OUTER CONTROL BAR ==================== -->
+  <header class="studio-header">
+    <div class="studio-brand">
+      <div class="studio-logo">W</div>
+      <div>
+        <div style="font-size:14px;font-weight:800;color:var(--slate)">Wattly Mobile UX &amp; DM Prototype</div>
+        <div style="font-size:11.5px;color:var(--slate-500)">390&times;844px Interactive Indian Electronics Marketplace</div>
+      </div>
+      <div class="screen-badge" id="currentScreenBadge">
+        <span class="dot"></span>
+        <span id="currentScreenLabel">01 - ASO &amp; Entry Point (New User)</span>
+      </div>
+    </div>
+
+    <div class="studio-controls">
+      <div class="ctrl-group">
+        <span class="ctrl-label">Jump to Screen</span>
+        <select id="screenJumpSelect" class="screen-select" aria-label="Jump to Screen"></select>
+        <div class="nav-step-btns">
+          <button class="step-btn" id="prevScreenBtn" title="Previous Screen">&#8592;</button>
+          <button class="step-btn" id="nextScreenBtn" title="Next Screen">&#8594;</button>
+        </div>
+      </div>
+
+      <div class="dm-toggle-wrap" id="dmToggleBtn" role="switch" aria-checked="false" tabindex="0">
+        <span class="dm-toggle-text">DM Inspector: <span id="dmStateText">OFF</span></span>
+        <div class="switch-track"><div class="switch-knob"></div></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN STAGE ==================== -->
+  <main class="stage">
+    <!-- 390x844 Mobile Frame -->
+    <div class="phone-shell">
+      <div class="phone-viewport" id="phoneViewport">
+        <!-- iOS/Android Style Status Bar -->
+        <div class="status-bar">
+          <span>9:41</span>
+          <div class="dynamic-island"></div>
+          <span>5G &bull; 94%</span>
+        </div>
+
+        <!-- Dynamic App Top Bar -->
+        <div id="appTopBarContainer"></div>
+
+        <!-- Scrollable Screen Content -->
+        <div class="app-scroll" id="appScroll"></div>
+
+        <!-- Sticky Footer (Bottom Nav or Sticky Checkout CTA) -->
+        <div id="appFooterContainer"></div>
+
+        <!-- Toast Notification -->
+        <div class="app-toast" id="appToast">
+          <span id="appToastMsg"></span>
+          <button class="btn btn-sm btn-primary" id="appToastAction" style="display:none"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Digital Marketing Inspector Panel -->
+    <aside class="dm-panel" id="dmPanel" aria-label="Digital Marketing Inspector">
+      <div class="dm-panel-head">
+        <div>
+          <div style="font-size:10px;opacity:0.75;font-weight:700;letter-spacing:0.06em;">LIVE SEO / SEM / CRO TELEMETRY</div>
+          <div class="dm-panel-title" id="dmScreenTitle">01 &bull; ASO &amp; Entry</div>
+        </div>
+        <span class="obj-pill obj-Acquisition" id="dmObjBadge">Acquisition</span>
+      </div>
+      <div class="dm-panel-body" id="dmPanelBody"></div>
+    </aside>
+  </main>
+
+<script>
+/* ==========================================================================
+   1. CANONICAL DATA & CUSTOM INLINE SVG ILLUSTRATIONS
+   ========================================================================== */
+
+function getProductSVG(id, size = 86) {
+  const svgs = {
+    p1: `<svg width="${size}" height="${size}" viewBox="0 0 100 100" fill="none">
+      <rect x="20" y="28" width="60" height="48" rx="18" fill="#0F172A"/>
+      <rect x="24" y="32" width="52" height="22" rx="11" fill="#1E293B"/>
+      <path d="M22 48 H78" stroke="#38BDF8" stroke-width="2"/>
+      <circle cx="50" cy="60" r="3" fill="#10B981"/>
+      <ellipse cx="37" cy="24" rx="9" ry="7" fill="#2563EB"/>
+      <rect x="34" y="28" width="6" height="10" rx="3" fill="#60A5FA"/>
+      <ellipse cx="63" cy="24" rx="9" ry="7" fill="#2563EB"/>
+      <rect x="60" y="28" width="6" height="10" rx="3" fill="#60A5FA"/>
+    </svg>`,
+    p2: `<svg width="${size}" height="${size}" viewBox="0 0 100 100" fill="none">
+      <rect x="22" y="34" width="56" height="44" rx="14" fill="#1E293B"/>
+      <rect x="28" y="40" width="44" height="32" rx="10" fill="#0F172A" stroke="#EF4444" stroke-width="1.5"/>
+      <circle cx="50" cy="56" r="4" fill="#EF4444"/>
+      <path d="M35 28 C35 20, 45 20, 45 28 L43 38 H37 Z" fill="#334155"/>
+      <path d="M55 28 C55 20, 65 20, 65 28 L63 38 H57 Z" fill="#334155"/>
+      <text x="50" y="70" text-anchor="middle" fill="#94A3B8" font-size="7" font-weight="bold">ION ANC</text>
+    </svg>`,
+    p3: `<svg width="${size}" height="${size}" viewBox="0 0 100 100" fill="none">
+      <rect x="24" y="30" width="52" height="46" rx="22" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1.5"/>
+      <rect x="30" y="36" width="40" height="18" rx="9" fill="#F8FAFC"/>
+      <circle cx="50" cy="62" r="2.8" fill="#10B981"/>
+      <circle cx="38" cy="24" r="8" fill="#334155"/>
+      <rect x="36" y="27" width="4" height="12" rx="2" fill="#475569"/>
+      <circle cx="62" cy="24" r="8" fill="#334155"/>
+      <rect x="60" y="27" width="4" height="12" rx="2" fill="#475569"/>
+    </svg>`,
+    p4: `<svg width="${size}" height="${size}" viewBox="0 0 100 100" fill="none">
+      <rect x="38" y="8" width="24" height="18" rx="4" fill="#334155"/>
+      <rect x="38" y="74" width="24" height="18" rx="4" fill="#334155"/>
+      <rect x="26" y="22" width="48" height="56" rx="13" fill="#0F172A" stroke="#64748B" stroke-width="2.5"/>
+      <rect x="31" y="27" width="38" height="46" rx="9" fill="#1E293B"/>
+      <text x="50" y="47" text-anchor="middle" fill="#38BDF8" font-size="13" font-weight="bold">10:09</text>
+      <text x="50" y="61" text-anchor="middle" fill="#10B981" font-size="8" font-weight="bold">98 BPM</text>
+      <rect x="74" y="42" width="4" height="12" rx="2" fill="#94A3B8"/>
+    </svg>`,
+    p5: `<svg width="${size}" height="${size}" viewBox="0 0 100 100" fill="none">
+      <rect x="28" y="10" width="44" height="80" rx="8" fill="#0F172A"/>
+      <rect x="31" y="13" width="38" height="74" rx="6" fill="#F8FAFC"/>
+      <circle cx="44" cy="27" r="5" fill="#0F172A"/>
+      <circle cx="56" cy="27" r="5" fill="#0F172A"/>
+      <path d="M35 20 A16 16 0 0 1 65 20" stroke="#2563EB" stroke-width="2.5" stroke-dasharray="6 3"/>
+      <path d="M36 52 H64 V75 H36 Z" fill="#E2E8F0" rx="4"/>
+      <circle cx="50" cy="63" r="8" stroke="#64748B" stroke-width="2" stroke-dasharray="3 2"/>
+    </svg>`,
+    p6: `<svg width="${size}" height="${size}" viewBox="0 0 100 100" fill="none">
+      <rect x="27" y="14" width="46" height="72" rx="9" fill="#0F172A"/>
+      <rect x="31" y="18" width="38" height="64" rx="6" fill="#1E293B"/>
+      <path d="M53 32 L43 50 H50 L47 64 L57 46 H50 Z" fill="#2563EB" stroke="#60A5FA" stroke-width="1"/>
+      <circle cx="44" cy="74" r="2" fill="#10B981"/>
+      <circle cx="50" cy="74" r="2" fill="#10B981"/>
+      <circle cx="56" cy="74" r="2" fill="#10B981"/>
+      <rect x="36" y="10" width="10" height="4" rx="1" fill="#64748B"/>
+      <rect x="54" y="10" width="10" height="4" rx="1" fill="#64748B"/>
+    </svg>`,
+    p7: `<svg width="${size}" height="${size}" viewBox="0 0 100 100" fill="none">
+      <rect x="28" y="24" width="44" height="52" rx="10" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+      <rect x="20" y="38" width="8" height="6" rx="2" fill="#64748B"/>
+      <rect x="20" y="54" width="8" height="6" rx="2" fill="#64748B"/>
+      <rect x="58" y="34" width="9" height="4" rx="1" fill="#2563EB"/>
+      <rect x="58" y="46" width="9" height="4" rx="1" fill="#2563EB"/>
+      <rect x="58" y="58" width="9" height="6" rx="1" fill="#0F172A"/>
+      <text x="43" y="53" text-anchor="middle" fill="#0F172A" font-size="10" font-weight="bold">65W</text>
+    </svg>`,
+    p8: `<svg width="${size}" height="${size}" viewBox="0 0 100 100" fill="none">
+      <path d="M26 30 C26 18, 74 18, 74 30 L70 76 C70 84, 30 84, 30 76 Z" fill="#0F172A"/>
+      <ellipse cx="50" cy="28" rx="22" ry="7" fill="#334155"/>
+      <rect x="36" y="54" width="28" height="22" rx="5" fill="#1E293B" stroke="#475569"/>
+      <rect x="47" y="58" width="6" height="14" rx="3" fill="#94A3B8"/>
+      <circle cx="50" cy="40" r="6" fill="#2563EB"/>
+    </svg>`,
+    p9: `<svg width="${size}" height="${size}" viewBox="0 0 100 100" fill="none">
+      <ellipse cx="50" cy="78" rx="22" ry="7" fill="#CBD5E1"/>
+      <rect x="34" y="64" width="32" height="14" rx="4" fill="#F8FAFC" stroke="#94A3B8"/>
+      <circle cx="50" cy="42" r="22" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+      <circle cx="50" cy="40" r="11" fill="#0F172A"/>
+      <circle cx="50" cy="40" r="5" fill="#2563EB"/>
+      <circle cx="52" cy="38" r="1.5" fill="#fff"/>
+    </svg>`,
+    p10: `<svg width="${size}" height="${size}" viewBox="0 0 100 100" fill="none">
+      <ellipse cx="50" cy="52" rx="24" ry="34" fill="#1E293B"/>
+      <ellipse cx="50" cy="42" rx="18" ry="18" fill="#334155"/>
+      <rect x="47" y="28" width="6" height="12" rx="3" fill="#2563EB"/>
+      <circle cx="29" cy="56" r="4" fill="#64748B"/>
+    </svg>`,
+    p11: `<svg width="${size}" height="${size}" viewBox="0 0 100 100" fill="none">
+      <rect x="10" y="30" width="80" height="14" rx="4" fill="#0F172A"/>
+      <rect x="14" y="34" width="72" height="6" rx="2" fill="#334155"/>
+      <rect x="20" y="52" width="32" height="32" rx="5" fill="#1E293B"/>
+      <circle cx="36" cy="68" r="9" fill="#0F172A" stroke="#475569" stroke-width="2"/>
+      <rect x="60" y="56" width="12" height="24" rx="3" fill="#0F172A"/>
+      <rect x="76" y="56" width="12" height="24" rx="3" fill="#0F172A"/>
+    </svg>`
+  };
+  return svgs[id] || svgs.p1;
+}
+
+const PRODUCTS = [
+  {
+    id: 'p1',
+    name: 'Noise Air Buds Pro 4 ANC',
+    brand: 'Noise',
+    category: 'audio',
+    subCategory: 'earbuds',
+    articleType: 'anc-under-2000',
+    categoryLabel: 'Earbuds',
+    price: 1799,
+    mrp: 4999,
+    rating: 4.5,
+    reviews: 3420,
+    seller: 'Cloudtail India Tech',
+    sellerRating: '4.8',
+    deliveryDays: 1,
+    deliveryText: 'Tomorrow by 9 PM',
+    verifiedSpec: true,
+    shortSpec: '40dB Hybrid ANC • 45h Play • Quad Mic',
+    specs: [
+      ['Noise Cancellation', '40dB Hybrid ANC (Lab Verified)'],
+      ['Total Playback', '45 Hours (10m = 120m Instacharge)'],
+      ['Driver Size', '11mm Titanium Dynamic'],
+      ['Mic & Calls', 'Quad Mic ENC for Traffic Noise'],
+      ['Water Resistance', 'IPX5 Sweat & Splash Proof'],
+      ['Warranty', '1 Year Noise India Domestic']
+    ],
+    compareWith: 'p2',
+    reviewsList: [
+      { user: 'Rohan M. (Bengaluru)', rating: 5, tag: 'Verified Spec Match', text: 'Used on Namma Metro daily. 40dB ANC actually cuts rumble and battery easily hits 40+ hrs.' },
+      { user: 'Sneha K. (Pune)', rating: 4, tag: 'Verified Buyer', text: 'Call clarity in traffic is solid. Case matte finish resists scratches well.' }
+    ],
+    qas: [
+      { q: 'Does it support dual device pairing with laptop & phone?', a: 'Yes, Bluetooth 5.3 supports seamless dual-device switching.' },
+      { q: 'Is GST input tax credit invoice available?', a: 'Yes, Wattly issues a GST-compliant invoice from Cloudtail India Tech.' }
+    ],
+    faqs: [
+      { q: 'Is Noise Air Buds Pro 4 good for metro & office calls?', a: 'Yes. Its 40dB Hybrid ANC reduces low-frequency engine noise while Quad Mic ENC isolates voice during outdoor calls.' },
+      { q: 'What is the warranty claim process in India?', a: 'Covered under 1-year Noise India doorstep pickup warranty using your Wattly GST invoice.' },
+      { q: 'Does it come with a Type-C cable in the box?', a: 'Yes, the retail box includes a USB-C charging cable and 3 sizes of silicone ear tips.' }
+    ]
+  },
+  {
+    id: 'p2',
+    name: 'boAt Nirvana Ion ANC',
+    brand: 'boAt',
+    category: 'audio',
+    subCategory: 'earbuds',
+    articleType: 'anc-under-2000',
+    categoryLabel: 'Earbuds',
+    price: 1999,
+    mrp: 5990,
+    rating: 4.3,
+    reviews: 5180,
+    seller: 'Imagine Marketing Official',
+    sellerRating: '4.6',
+    deliveryDays: 1,
+    deliveryText: 'Tomorrow by 9 PM',
+    verifiedSpec: true,
+    sponsored: true,
+    shortSpec: '32dB ANC • 120h Battery • Dual EQ',
+    specs: [
+      ['Noise Cancellation', '32dB Active Noise Cancellation'],
+      ['Total Playback', '120 Hours (24h Buds + 96h Case)'],
+      ['Driver Size', '10mm Crystal Bionic Dual EQ'],
+      ['Mic & Calls', 'Quad Mic ENx Technology'],
+      ['Water Resistance', 'IPX4 Splash Resistant'],
+      ['Warranty', '1 Year boAt India']
+    ],
+    compareWith: 'p1',
+    reviewsList: [
+      { user: 'Vikram S. (Delhi)', rating: 4, tag: 'Verified Buyer', text: 'Battery is insane—charged once in two weeks. Bass signature is punchy.' }
+    ],
+    qas: [
+      { q: 'Does it have low latency gaming mode?', a: 'Yes, Beast Mode offers 60ms low latency.' }
+    ],
+    faqs: [
+      { q: 'How long does the 120-hour battery really last?', a: 'With ANC OFF at 60% volume, users get ~100–115 hours; with ANC ON, expect ~75 hours.' },
+      { q: 'Is boAt Nirvana Ion ANC eligible for 7-day replacement?', a: 'Yes, 7-day Wattly replacement applies for any manufacturing defect.' }
+    ]
+  },
+  {
+    id: 'p3',
+    name: 'OnePlus Nord Buds 3 Pro',
+    brand: 'OnePlus',
+    category: 'audio',
+    subCategory: 'earbuds',
+    articleType: 'anc-premium',
+    categoryLabel: 'Earbuds',
+    price: 2799,
+    mrp: 3299,
+    rating: 4.6,
+    reviews: 2890,
+    seller: 'OnePlus Authorized Store',
+    sellerRating: '4.9',
+    deliveryDays: 1,
+    deliveryText: 'Tomorrow by 9 PM',
+    verifiedSpec: true,
+    shortSpec: '49dB Adaptive ANC • 12.4mm Driver • BT 5.4',
+    specs: [
+      ['Noise Cancellation', '49dB Adaptive Hybrid ANC'],
+      ['Total Playback', '44 Hours (Case + Buds)'],
+      ['Driver Size', '12.4mm Titanized Diaphragm'],
+      ['Mic & Calls', '3-Mic AI Clear Call'],
+      ['Water Resistance', 'IP55 Dust & Water'],
+      ['Warranty', '1 Year OnePlus India']
+    ],
+    compareWith: 'p1',
+    reviewsList: [
+      { user: 'Ananya R. (Hyderabad)', rating: 5, tag: 'Verified Spec Match', text: 'Adaptive ANC is best-in-class under ₹3,000. Google Fast Pair is instant.' }
+    ],
+    qas: [
+      { q: 'Works with iPhone via HeyMelody app?', a: 'Yes, HeyMelody is available on both iOS and Android.' }
+    ],
+    faqs: [
+      { q: 'What makes 49dB Adaptive ANC better than standard ANC?', a: 'It auto-adjusts cancellation intensity based on ambient decibels to save battery and prevent ear pressure.' }
+    ]
+  },
+  {
+    id: 'p4',
+    name: 'Amazfit Bip 5 Unity Smartwatch',
+    brand: 'Amazfit',
+    category: 'wearables',
+    subCategory: 'smartwatches',
+    articleType: 'calling-watches',
+    categoryLabel: 'Smartwatches',
+    price: 4499,
+    mrp: 7999,
+    rating: 4.4,
+    reviews: 1640,
+    seller: 'Zepp Health India',
+    sellerRating: '4.7',
+    deliveryDays: 2,
+    deliveryText: 'Delivery in 2 Days',
+    verifiedSpec: true,
+    shortSpec: '1.91" HD Display • 11d Battery • BT Call',
+    specs: [
+      ['Display', '1.91" High-Res TFT + Anti-Fingerprint'],
+      ['Battery Life', '11 Days Typical Usage'],
+      ['Calling & AI', 'Bluetooth Calling + Built-in Alexa'],
+      ['Build', 'Stainless Steel Middle Frame'],
+      ['Water Resistance', 'IP68 Rating'],
+      ['Warranty', '1 Year Amazfit India']
+    ],
+    compareWith: 'p1',
+    reviewsList: [
+      { user: 'Karan T. (Mumbai)', rating: 5, tag: 'Verified Spec Match', text: 'Step count and SpO2 are far more accurate than sub-2k watches.' }
+    ],
+    qas: [{ q: 'Can I reply to WhatsApp messages?', a: 'Android users get quick-reply presets via Zepp App.' }],
+    faqs: [{ q: 'Does it connect with Strava & Google Fit?', a: 'Yes, Zepp App natively syncs workouts with Strava, Apple Health, and Google Fit.' }]
+  },
+  {
+    id: 'p5',
+    name: 'Nothing Phone (2a) 5G (128GB)',
+    brand: 'Nothing',
+    category: 'phones',
+    subCategory: '5g-phones',
+    articleType: 'midrange-5g',
+    categoryLabel: 'Phones',
+    price: 23999,
+    mrp: 25999,
+    rating: 4.6,
+    reviews: 4910,
+    seller: 'SuperComNet Verified',
+    sellerRating: '4.8',
+    deliveryDays: 1,
+    deliveryText: 'Tomorrow by 9 PM',
+    verifiedSpec: true,
+    shortSpec: '120Hz AMOLED • Dimensity 7200 Pro • 50MP OIS',
+    specs: [
+      ['Display', '6.7" Flexible 120Hz AMOLED'],
+      ['Processor', 'MediaTek Dimensity 7200 Pro (4nm)'],
+      ['Camera', '50MP OIS Main + 50MP Ultrawide'],
+      ['Battery', '5000mAh • 45W Fast Charge'],
+      ['OS', 'Nothing OS (Zero Bloatware)'],
+      ['Warranty', '1 Year Nothing India']
+    ],
+    compareWith: 'p4',
+    reviewsList: [
+      { user: 'Dev P. (Ahmedabad)', rating: 5, tag: 'Verified Spec Match', text: 'Zero bloatware and buttery 120Hz screen. Glyph timer is genuinely useful.' }
+    ],
+    qas: [{ q: 'Is charger included inside the box?', a: 'No, box includes USB-C cable; pair with a 45W/65W GaN PD charger.' }],
+    faqs: [{ q: 'Does it support Jio & Airtel 5G True 5G bands?', a: 'Yes, supports 13 Indian 5G bands including n77 and n78.' }]
+  },
+  {
+    id: 'p6',
+    name: 'Anker PowerCore 20000mAh 22.5W',
+    brand: 'Anker',
+    category: 'accessories',
+    subCategory: 'power-banks',
+    articleType: 'fast-powerbanks',
+    categoryLabel: 'Power Banks',
+    price: 2299,
+    mrp: 3999,
+    rating: 4.7,
+    reviews: 2150,
+    seller: 'Anker Direct India',
+    sellerRating: '4.9',
+    deliveryDays: 1,
+    deliveryText: 'Tomorrow by 9 PM',
+    verifiedSpec: true,
+    shortSpec: '20,000mAh • 22.5W PD • BIS & Flight Safe',
+    specs: [
+      ['Capacity', '20,000mAh High-Density Li-Polymer'],
+      ['Max Output', '22.5W USB-C PD + IQ Fast Charge'],
+      ['Ports', '2x USB-C + 1x USB-A'],
+      ['Safety', 'MultiProtect + BIS Certified'],
+      ['Flight Legal', '74Wh (Cabin Baggage Approved)'],
+      ['Warranty', '18 Months Anker India']
+    ],
+    compareWith: 'p7',
+    reviewsList: [
+      { user: 'Meera N. (Chennai)', rating: 5, tag: 'Verified Spec Match', text: 'Charges my iPhone 15 almost 4 full times. Allowed on Indigo cabin bag.' }
+    ],
+    qas: [{ q: 'Can it charge earbuds safely?', a: 'Yes, double-press power button for Trickle-Charging mode.' }],
+    faqs: [{ q: 'Is 20,000mAh allowed on domestic Indian flights?', a: 'Yes, 74Wh is well under DGCA 100Wh cabin baggage limit.' }]
+  },
+  {
+    id: 'p7',
+    name: 'Portronics Adapto 65W GaN Charger',
+    brand: 'Portronics',
+    category: 'accessories',
+    subCategory: 'chargers',
+    articleType: 'gan-chargers',
+    categoryLabel: 'Chargers',
+    price: 1499,
+    mrp: 2999,
+    rating: 4.5,
+    reviews: 1920,
+    seller: 'Portronics Official',
+    sellerRating: '4.7',
+    deliveryDays: 1,
+    deliveryText: 'Tomorrow by 9 PM',
+    verifiedSpec: true,
+    shortSpec: '65W GaN • 3 Ports (2C+1A) • Laptop Ready',
+    specs: [
+      ['Technology', 'GaN (Gallium Nitride) Cool Charge'],
+      ['Max Power', '65W PD 3.0 + PPS'],
+      ['Ports', '2x USB-C + 1x USB-A'],
+      ['Compatibility', 'MacBook, Windows Laptops, iPhone, Android'],
+      ['Certification', 'BIS IS-13252 Certified India Pin'],
+      ['Warranty', '1 Year Portronics India']
+    ],
+    compareWith: 'p6',
+    reviewsList: [
+      { user: 'Siddharth G. (Gurugram)', rating: 5, tag: 'Verified Spec Match', text: 'Replaced both my ThinkPad brick and phone charger on work trips.' }
+    ],
+    qas: [{ q: 'Does it fit loose Indian wall sockets?', a: 'Yes, uses sturdy Indian BIS 2-pin plug.' }],
+    faqs: [{ q: 'How does 65W split when 2 devices are plugged in?', a: 'USB-C1 delivers 45W for laptops while USB-C2/A delivers 18W–20W fast charge.' }]
+  },
+  {
+    id: 'p8',
+    name: 'Philips Air Fryer HD9200/90 (4.1L)',
+    brand: 'Philips',
+    category: 'appliances',
+    subCategory: 'small-appliances',
+    articleType: 'air-fryers',
+    categoryLabel: 'Small Appliances',
+    price: 6999,
+    mrp: 9995,
+    rating: 4.6,
+    reviews: 3780,
+    seller: 'Versuni India Official',
+    sellerRating: '4.8',
+    deliveryDays: 2,
+    deliveryText: 'Delivery in 2 Days',
+    verifiedSpec: true,
+    shortSpec: '4.1L Basket • 1400W Rapid Air • 2Y Warranty',
+    specs: [
+      ['Capacity', '4.1 Litre (Up to 800g Fries / 4 Servings)'],
+      ['Power', '1400W Rapid Air Starfish Tech'],
+      ['Oil Reduction', 'Up to 90% Less Fat'],
+      ['Cleaning', 'Dishwasher-Safe QuickClean Basket'],
+      ['Plug Type', '16A Indian 3-Pin Plug'],
+      ['Warranty', '2 Years Philips India On-Site']
+    ],
+    compareWith: 'p9',
+    reviewsList: [
+      { user: 'Pooja V. (Mumbai)', rating: 5, tag: 'Verified Buyer', text: 'Paneer tikka and samosas come out super crisp with barely a brush of oil.' }
+    ],
+    qas: [{ q: 'Does it need a 16A power socket?', a: 'Yes, 1400W uses a standard 16A Indian kitchen socket.' }],
+    faqs: [{ q: 'Is preheating required for Indian snacks?', a: 'A quick 3-minute preheat at 180°C gives crispest results.' }]
+  },
+  {
+    id: 'p9',
+    name: 'TP-Link Tapo C200 360° Smart Cam',
+    brand: 'TP-Link',
+    category: 'smarthome',
+    subCategory: 'smart-security',
+    articleType: 'wifi-cameras',
+    categoryLabel: 'Smart-Home',
+    price: 1699,
+    mrp: 3299,
+    rating: 4.6,
+    reviews: 4120,
+    seller: 'TP-Link India Store',
+    sellerRating: '4.8',
+    deliveryDays: 1,
+    deliveryText: 'Tomorrow by 9 PM',
+    verifiedSpec: true,
+    shortSpec: '1080p Full HD • 360° Pan/Tilt • Night Vision',
+    specs: [
+      ['Resolution', '1080p Full HD Crystal Video'],
+      ['Coverage', '360° Horizontal / 114° Vertical'],
+      ['Night Vision', 'Up to 30ft IR Night Vision'],
+      ['Storage', 'MicroSD up to 512GB + Cloud'],
+      ['Audio', '2-Way Mic & Speaker + Siren'],
+      ['Warranty', '2 Years TP-Link India']
+    ],
+    compareWith: 'p8',
+    reviewsList: [{ user: 'Nikhil B. (Noida)', rating: 5, tag: 'Verified Spec Match', text: 'Motion alerts to phone are instant and Alexa Echo Show view works seamlessly.' }],
+    qas: [{ q: 'Works without cloud subscription?', a: 'Yes, records locally to any microSD card.' }],
+    faqs: [{ q: 'Does it support 5GHz Wi-Fi?', a: 'Tapo C200 connects on 2.4GHz Wi-Fi for wider wall-penetration range.' }]
+  },
+  {
+    id: 'p10',
+    name: 'Logitech MX Anywhere 3S Mouse',
+    brand: 'Logitech',
+    category: 'laptop-acc',
+    subCategory: 'mice-keyboards',
+    articleType: 'wireless-mice',
+    categoryLabel: 'Laptop Acc.',
+    price: 6495,
+    mrp: 8995,
+    rating: 4.7,
+    reviews: 1290,
+    seller: 'Appario Retail Tech',
+    sellerRating: '4.9',
+    deliveryDays: 1,
+    deliveryText: 'Tomorrow by 9 PM',
+    verifiedSpec: true,
+    shortSpec: '8K DPI Glass Track • Quiet Click • MagSpeed',
+    specs: [
+      ['Sensor', '8,000 DPI Darkfield (Tracks on Glass)'],
+      ['Scroll Wheel', 'MagSpeed Electromagnetic (1000 lines/s)'],
+      ['Battery', '70 Days USB-C Rechargeable'],
+      ['Multi-Device', 'Pairs with 3 Laptops/Tablets'],
+      ['Clicks', 'Quiet Click (90% Less Noise)'],
+      ['Warranty', '1 Year Logitech India']
+    ],
+    compareWith: 'p7',
+    reviewsList: [{ user: 'Aarav S. (Mumbai)', rating: 5, tag: 'Verified Spec Match', text: 'MagSpeed scroll and glass tracking make Excel/deck work effortless.' }],
+    qas: [{ q: 'Does it include Logi Bolt receiver?', a: 'Connects via Bluetooth Low Energy; Logi Bolt sold separately.' }],
+    faqs: [{ q: 'Compatible with MacBook M1/M2/M3 and Windows 11?', a: 'Yes, works natively across macOS, Windows, iPadOS, and Linux.' }]
+  },
+  {
+    id: 'p11',
+    name: 'Sony HT-S20R 5.1ch Soundbar (400W)',
+    brand: 'Sony',
+    category: 'tv-audio',
+    subCategory: 'soundbars',
+    articleType: 'dolby-soundbars',
+    categoryLabel: 'TVs & Audio',
+    price: 15990,
+    mrp: 19990,
+    rating: 4.6,
+    reviews: 2640,
+    seller: 'Sony Center Official',
+    sellerRating: '4.9',
+    deliveryDays: 2,
+    deliveryText: 'Delivery in 2 Days',
+    verifiedSpec: true,
+    shortSpec: '400W True 5.1ch • Dolby Digital • HDMI ARC',
+    specs: [
+      ['Output Power', '400W RMS Real 5.1ch Surround'],
+      ['Audio Format', 'Dolby Digital Cinema Sound'],
+      ['Connectivity', 'HDMI ARC, Optical, Bluetooth, USB'],
+      ['Components', 'Soundbar + Subwoofer + 2 Rear Speakers'],
+      ['Modes', 'Cinema, Music, Night, Voice'],
+      ['Warranty', '1 Year Sony India']
+    ],
+    compareWith: 'p3',
+    reviewsList: [{ user: 'Pranav J. (Jaipur)', rating: 5, tag: 'Verified Spec Match', text: 'True physical rear speakers make IPL and Netflix feel like a mini theatre.' }],
+    qas: [{ q: 'Are rear speaker cables long enough for living room?', a: 'Yes, comes with 10m rear speaker cables.' }],
+    faqs: [{ q: 'Does it work with non-Sony Smart TVs like LG or Samsung?', a: 'Yes, connects to any Smart TV via HDMI ARC or Optical cable.' }]
+  }
+];
+
+const TAXONOMY = [
+  {
+    id: 'audio',
+    name: 'Audio & Sound',
+    slug: '/audio',
+    subs: [
+      {
+        id: 'earbuds',
+        name: 'TWS Earbuds',
+        slug: '/audio/earbuds',
+        articles: [
+          { id: 'anc-under-2000', name: 'ANC Earbuds Under ₹2,000', slug: '/audio/earbuds/anc-under-2000', filter: { category: 'audio', priceMax: 2000 } },
+          { id: 'anc-all', name: 'All Hybrid ANC Earbuds', slug: '/audio/earbuds/anc-earbuds', filter: { category: 'audio' } }
+        ]
+      },
+      {
+        id: 'soundbars',
+        name: 'TVs & Home Audio',
+        slug: '/tv-audio/soundbars',
+        articles: [
+          { id: 'dolby-soundbars', name: '5.1 Dolby Soundbars', slug: '/tv-audio/soundbars/dolby-5-1', filter: { category: 'tv-audio' } }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'wearables-phones',
+    name: 'Wearables & Phones',
+    slug: '/mobile-wearables',
+    subs: [
+      {
+        id: 'smartwatches',
+        name: 'Smartwatches',
+        slug: '/wearables/smartwatches',
+        articles: [
+          { id: 'calling-watches', name: 'Bluetooth Calling Watches', slug: '/wearables/smartwatches/bluetooth-calling', filter: { category: 'wearables' } }
+        ]
+      },
+      {
+        id: '5g-phones',
+        name: '5G Smartphones',
+        slug: '/phones/5g-smartphones',
+        articles: [
+          { id: 'midrange-5g', name: 'Clean OS 5G Phones Under ₹25,000', slug: '/phones/5g-smartphones/under-25000', filter: { category: 'phones' } }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'power-laptop',
+    name: 'Power & Laptop Accessories',
+    slug: '/accessories',
+    subs: [
+      {
+        id: 'power-banks',
+        name: 'Power Banks',
+        slug: '/accessories/power-banks',
+        articles: [
+          { id: 'fast-powerbanks', name: '20,000mAh Fast Charge Power Banks', slug: '/accessories/power-banks/20000mah-pd', filter: { category: 'accessories', search: 'PowerCore' } }
+        ]
+      },
+      {
+        id: 'chargers',
+        name: 'GaN Chargers',
+        slug: '/accessories/chargers',
+        articles: [
+          { id: 'gan-chargers', name: '65W Multi-Port GaN Chargers', slug: '/accessories/chargers/65w-gan', filter: { category: 'accessories', search: 'GaN' } }
+        ]
+      },
+      {
+        id: 'mice-keyboards',
+        name: 'Laptop Accessories',
+        slug: '/laptop-accessories/mice',
+        articles: [
+          { id: 'wireless-mice', name: 'Ergonomic Wireless Mice', slug: '/laptop-accessories/mice/wireless', filter: { category: 'laptop-acc' } }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'home-appliances',
+    name: 'Smart Home & Appliances',
+    slug: '/home-appliances',
+    subs: [
+      {
+        id: 'smart-security',
+        name: 'Smart-Home Devices',
+        slug: '/smart-home/cameras',
+        articles: [
+          { id: 'wifi-cameras', name: '360° Wi-Fi Security Cameras', slug: '/smart-home/cameras/360-wifi', filter: { category: 'smarthome' } }
+        ]
+      },
+      {
+        id: 'small-appliances',
+        name: 'Kitchen Appliances',
+        slug: '/appliances/air-fryers',
+        articles: [
+          { id: 'air-fryers', name: 'Rapid-Air Oil-Free Air Fryers', slug: '/appliances/air-fryers/4-litre', filter: { category: 'appliances' } }
+        ]
+      }
+    ]
+  }
+];
+
+const SCREENS = [
+  { id: 1, num: '01', name: 'ASO & Entry Point (New User)' },
+  { id: 2, num: '02', name: 'Entry Point (Returning User)' },
+  { id: 3, num: '03', name: 'Home Storefront' },
+  { id: 4, num: '04', name: 'Category Tree (SEO Taxonomy)' },
+  { id: 5, num: '05', name: 'Product Listing Page (PLP)' },
+  { id: 6, num: '06', name: 'In-App Search & Typo Tolerance' },
+  { id: 7, num: '07', name: 'Product Detail Page (PDP)' },
+  { id: 8, num: '08', name: 'Shopping Cart' },
+  { id: 9, num: '09', name: 'Address Selection' },
+  { id: 10, num: '10', name: 'Payment Screen' },
+  { id: 11, num: '11', name: 'Order Confirmation' },
+  { id: 12, num: '12', name: 'Delivery Tracking' },
+  { id: 13, num: '13', name: 'Returns & Replacement' },
+  { id: 14, num: '14', name: 'Verified Review Submission' },
+  { id: 15, num: '15', name: 'Re-order & Retention Hub' }
+];
+
+/* ==========================================================================
+   2. APPLICATION STATE
+   ========================================================================== */
+
+const state = {
+  screen: 1,
+  dmInspector: false,
+  arrivedFromSEM: false,
+  selectedProductId: 'p1',
+  pdpViewIdx: 0,
+  pdpPin: '400001',
+  pdpPinResult: { valid: true, text: 'Mumbai 400001: Free Delivery Tomorrow by 9 PM • COD Eligible' },
+  openFaqIdx: 0,
+  // PLP Filters & SEO Taxonomy state
+  plp: {
+    title: 'Best ANC Earbuds Under ₹2,000 in India',
+    baseSlug: '/audio/earbuds/anc-under-2000',
+    breadcrumbs: ['Home', 'Audio', 'Earbuds', 'ANC Under ₹2,000'],
+    category: 'audio', // 'all' or category key
+    priceTier: 'under2000', // 'all', 'under2000', '2kto5k', 'above5k'
+    brand: 'all',
+    minRating: 0,
+    fastDelivery: false,
+    sort: 'relevance',
+    searchQuery: ''
+  },
+  // Taxonomy expanded nodes
+  expandedTaxCat: 'audio',
+  // Search screen
+  searchText: '',
+  catalogueRequests: [],
+  // Cart
+  cart: [
+    { productId: 'p1', qty: 1 }
+  ],
+  couponCode: 'WATTLY200',
+  couponOpen: false,
+  // Addresses
+  addresses: [
+    { id: 'a1', label: 'Home', name: 'Aarav Sharma', mobile: '9820144512', pin: '400050', street: 'Flat 402, Sea Breeze Apts, Pali Hill, Bandra West', city: 'Mumbai', state: 'Maharashtra' },
+    { id: 'a2', label: 'Office', name: 'Aarav Sharma', mobile: '9820144512', pin: '400013', street: 'Level 9, Peninsula Corporate Park, Lower Parel', city: 'Mumbai', state: 'Maharashtra' }
+  ],
+  selectedAddressId: 'a1',
+  showNewAddressForm: false,
+  // Payment & Orders
+  paymentMethod: 'upi',
+  upiProvider: 'GPay',
+  upiId: 'aarav@okicici',
+  upiVerified: true,
+  emiMonths: 3,
+  lastOrder: {
+    orderId: 'WTL-2026-84921',
+    items: [{ productId: 'p1', qty: 1 }],
+    total: 1599,
+    paymentLabel: 'UPI (GPay • aarav@okicici)',
+    date: '29 Nov 2026',
+    eta: 'Tomorrow, 30 Nov by 9:00 PM',
+    trackingStep: 2 // 0:Ordered, 1:Packed, 2:Shipped, 3:Out for Delivery, 4:Delivered
+  },
+  pastOrders: [
+    { orderId: 'WTL-2026-71204', productId: 'p7', date: '14 Oct 2026', price: 1499, warrantyUntil: 'Oct 2027' },
+    { orderId: 'WTL-2026-59018', productId: 'p6', date: '02 Aug 2026', price: 2299, warrantyUntil: 'Feb 2028' }
+  ],
+  // Return flow
+  returnState: {
+    action: 'Replacement',
+    reason: 'Battery / Spec Mismatch',
+    slot: 'Tomorrow, 10 AM – 1 PM',
+    note: '',
+    submittedId: null
+  },
+  // Review flow
+  reviewState: {
+    rating: 5,
+    batteryMatch: 'Yes',
+    ancMatch: 'Yes',
+    sealIntact: 'Yes',
+    headline: 'Actual 40dB ANC works great on Mumbai local & metro',
+    body: 'Verified battery lasted 42 hours across a week of commute. GST invoice came immediately.',
+    submitted: false
+  },
+  // Price drop watchlist
+  watchlist: ['p1', 'p5']
+};
+
+/* ==========================================================================
+   3. HELPER FUNCTIONS
+   ========================================================================== */
+
+const fmtINR = (n) => '₹' + Number(n).toLocaleString('en-IN');
+const getProd = (id) => PRODUCTS.find(p => p.id === id) || PRODUCTS[0];
+const cartCount = () => state.cart.reduce((s, i) => s + i.qty, 0);
+
+function showToast(msg, actionLabel = '', actionFn = null) {
+  const t = document.getElementById('appToast');
+  const m = document.getElementById('appToastMsg');
+  const b = document.getElementById('appToastAction');
+  m.textContent = msg;
+  if (actionLabel && actionFn) {
+    b.style.display = 'inline-flex';
+    b.textContent = actionLabel;
+    b.onclick = () => { t.classList.remove('show'); actionFn(); };
+  } else {
+    b.style.display = 'none';
+  }
+  t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function goScreen(num, opts = {}) {
+  state.screen = num;
+  if (opts.fromSEM !== undefined) state.arrivedFromSEM = opts.fromSEM;
+  if (opts.productId) {
+    state.selectedProductId = opts.productId;
+    state.pdpViewIdx = 0;
+  }
+  renderApp();
+  document.getElementById('appScroll').scrollTop = 0;
+}
+
+function addToCart(productId, goCart = false) {
+  const existing = state.cart.find(c => c.productId === productId);
+  if (existing) existing.qty += 1;
+  else state.cart.push({ productId, qty: 1 });
+
+  if (goCart) {
+    goScreen(8);
+  } else {
+    renderApp();
+    showToast(`Added ${getProd(productId).name} to Cart`, 'View Cart', () => goScreen(8));
+  }
+}
+
+function openPLPPreset(preset) {
+  state.plp = {
+    title: preset.title || 'Verified Electronics',
+    baseSlug: preset.baseSlug || '/electronics',
+    breadcrumbs: preset.breadcrumbs || ['Home', 'Electronics'],
+    category: preset.category || 'all',
+    priceTier: preset.priceTier || 'all',
+    brand: preset.brand || 'all',
+    minRating: 0,
+    fastDelivery: false,
+    sort: 'relevance',
+    searchQuery: preset.searchQuery || ''
+  };
+  goScreen(5);
+}
+
+function computePLPData() {
+  const p = state.plp;
+  let list = PRODUCTS.filter(item => {
+    if (p.category !== 'all' && item.category !== p.category) return false;
+    if (p.priceTier === 'under2000' && item.price > 2000) return false;
+    if (p.priceTier === '2kto5k' && (item.price < 2000 || item.price > 5000)) return false;
+    if (p.priceTier === 'above5k' && item.price <= 5000) return false;
+    if (p.brand !== 'all' && item.brand !== p.brand) return false;
+    if (p.minRating > 0 && item.rating < p.minRating) return false;
+    if (p.fastDelivery && item.deliveryDays > 1) return false;
+    if (p.searchQuery) {
+      const q = p.searchQuery.toLowerCase();
+      const hay = `${item.name} ${item.brand} ${item.categoryLabel} ${item.shortSpec}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (p.sort === 'price_asc') list.sort((a, b) => a.price - b.price);
+  else if (p.sort === 'price_desc') list.sort((a, b) => b.price - a.price);
+  else if (p.sort === 'rating') list.sort((a, b) => b.rating - a.rating);
+
+  // SEO URL & Canonical calculation
+  let liveSlug = p.baseSlug;
+  let displayTitle = p.title;
+  const isPureAudioUnder2k = (p.category === 'audio' && p.priceTier === 'under2000' && !p.searchQuery);
+  const isPureAllUnder2k = (p.category === 'all' && p.priceTier === 'under2000' && !p.searchQuery);
+  if (isPureAudioUnder2k) {
+    liveSlug = '/audio/earbuds/anc-under-2000';
+    displayTitle = 'Best ANC Earbuds Under ₹2,000 in India';
+  } else if (isPureAllUnder2k) {
+    liveSlug = '/electronics/under-2000';
+    displayTitle = 'Best Verified Electronics Under ₹2,000';
+  }
+
+  const queryParams = [];
+  if (p.priceTier !== 'all' && !isPureAudioUnder2k && !isPureAllUnder2k) queryParams.push(`price=${p.priceTier}`);
+  if (p.brand !== 'all') queryParams.push(`brand=${p.brand.toLowerCase()}`);
+  if (p.minRating > 0) queryParams.push(`rating=${p.minRating}plus`);
+  if (p.fastDelivery) queryParams.push(`delivery=1day`);
+  if (p.sort !== 'relevance') queryParams.push(`sort=${p.sort}`);
+  if (p.searchQuery) queryParams.push(`q=${encodeURIComponent(p.searchQuery)}`);
+
+  const indexable = (queryParams.length === 0);
+  const fullUrl = 'wattly.in' + liveSlug + (queryParams.length ? '?' + queryParams.join('&') : '');
+  const canonicalUrl = 'wattly.in' + liveSlug;
+
+  return { list, indexable, fullUrl, canonicalUrl, queryParams, displayTitle };
+}
+
+function getCartTotals() {
+  let mrpTotal = 0;
+  let subtotal = 0;
+  state.cart.forEach(c => {
+    const prod = getProd(c.productId);
+    mrpTotal += prod.mrp * c.qty;
+    subtotal += prod.price * c.qty;
+  });
+  let discount = 0;
+  if (state.couponCode === 'WATTLY200' && subtotal >= 1000) discount = 200;
+  else if (state.couponCode === 'HDFC10' && subtotal >= 1500) discount = Math.min(Math.round(subtotal * 0.1), 1500);
+
+  const total = Math.max(0, subtotal - discount);
+  const baseTaxable = Math.round(total / 1.18);
+  const gstAmount = total - baseTaxable;
+  return { mrpTotal, subtotal, discount, total, baseTaxable, gstAmount };
+}
+
+/* Typo-tolerance dictionary for Screen 06 */
+const TYPO_MAP = {
+  'earbds': 'earbuds',
+  'earbud': 'earbuds',
+  'airbds': 'earbuds',
+  'airbuds': 'earbuds',
+  'erbuds': 'earbuds',
+  'smartwach': 'smartwatch',
+  'smartwtch': 'smartwatch',
+  'watch': 'smartwatch',
+  'chager': 'charger',
+  'chrger': 'charger',
+  'gan': '65w gan',
+  'powerbnk': 'power bank',
+  'powrbank': 'power bank',
+  'airfryr': 'air fryer',
+  'camra': 'camera',
+  'soundbr': 'soundbar',
+  'mous': 'mouse'
+};
+
+function runTypoSearch(raw) {
+  const q = raw.trim().toLowerCase();
+  if (!q) return { corrected: null, results: [] };
+
+  let effective = q;
+  let corrected = null;
+  for (const [bad, good] of Object.entries(TYPO_MAP)) {
+    if (q.includes(bad) && !q.includes(good)) {
+      corrected = q.replace(bad, good);
+      effective = corrected;
+      break;
+    }
+  }
+
+  const tokens = effective.split(/\s+/).filter(Boolean);
+  const results = PRODUCTS.filter(p => {
+    const hay = `${p.name} ${p.brand} ${p.categoryLabel} ${p.shortSpec} ${p.articleType}`.toLowerCase();
+    return tokens.every(t => hay.includes(t));
+  });
+
+  // Fallback fuzzy match if single word has edit distance <= 2 against category/brand
+  if (results.length === 0 && !corrected && q.length >= 4) {
+    const keywords = ['earbuds', 'smartwatch', 'charger', 'power', 'phone', 'air fryer', 'camera', 'mouse', 'soundbar'];
+    const match = keywords.find(k => levenshtein(q, k) <= 2);
+    if (match) {
+      corrected = match;
+      const retry = PRODUCTS.filter(p => `${p.name} ${p.brand} ${p.categoryLabel}`.toLowerCase().includes(match));
+      return { corrected, results: retry };
+    }
+  }
+  return { corrected, results };
+}
+
+function levenshtein(a, b) {
+  const m = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 0; j <= b.length; j++) m[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      m[i][j] = a[i - 1] === b[j - 1]
+        ? m[i - 1][j - 1]
+        : 1 + Math.min(m[i - 1][j], m[i][j - 1], m[i - 1][j - 1]);
+    }
+  }
+  return m[a.length][b.length];
+}
+
+/* ==========================================================================
+   4. DIGITAL MARKETING INSPECTOR METADATA GENERATOR
+   ========================================================================== */
+
+function getDMTelemetry() {
+  const s = state.screen;
+  if (s === 1) return {
+    objective: 'Acquisition',
+    slug: 'Play Store ASO + Google SERP ("best anc earbuds under 2000 india")',
+    h1: 'Wattly: Verified Electronics (App Listing) / SERP Rich Result',
+    metaTitle: 'Best ANC Earbuds Under ₹2,000 in India (2026) | Wattly (56 chars)',
+    schema: ['Product AggregateRating Rich Snippet', 'Google Shopping Merchant Feed', 'App Indexing Deep-Link'],
+    canonical: 'Canonical: wattly.in/audio/earbuds/anc-under-2000',
+    sem: 'Active SEM & Play Store ASO Funnel — Deep-links directly to PLP/PDP'
+  };
+  if (s === 2) return {
+    objective: 'Retention',
+    slug: 'wattly.in/app/returning-home (Deep-link from Push Notification)',
+    h1: 'Welcome back, Aarav — Continue Researching',
+    metaTitle: 'Wattly Personalized Electronics Feed (Logged-In App View)',
+    schema: ['CRM Push Trigger: Price-Drop Alert (-₹200)', 'Zero-party Intent History'],
+    canonical: 'App Screen (No Web Indexation Required)',
+    sem: 'CRM Re-engagement & Remarketing Loop (High-Intent Cart/Watchlist)'
+  };
+  if (s === 3) return {
+    objective: 'UX',
+    slug: 'wattly.in/',
+    h1: 'Wattly — The Smart, Trustworthy Way to Buy Electronics',
+    metaTitle: 'Wattly India: Verified Electronics, Honest Specs & Fast Delivery (61 chars)',
+    schema: ['Organization', 'WebSite + SearchAction Sitelinks Searchbox'],
+    canonical: 'Canonical: wattly.in/ (index, follow)',
+    sem: 'Brand Search Landing Page + Native Brand Spotlight Ad Slot (#1)'
+  };
+  if (s === 4) return {
+    objective: 'Acquisition',
+    slug: `wattly.in${TAXONOMY.find(c => c.id === state.expandedTaxCat)?.slug || '/categories'}`,
+    h1: 'Explore Verified Electronics Categories',
+    metaTitle: 'Electronics Categories & Buying Guides | Wattly India (53 chars)',
+    schema: ['SiteNavigationElement', 'BreadcrumbList (3-Level SEO Taxonomy)'],
+    canonical: 'Self-referencing canonical per taxonomy node (index, follow)',
+    sem: 'Hub-and-Spoke Internal Link Architecture (Category → Sub-Cat → Article)'
+  };
+  if (s === 5) {
+    const plpData = computePLPData();
+    return {
+      objective: 'Acquisition',
+      slug: plpData.fullUrl,
+      h1: plpData.displayTitle,
+      metaTitle: `${plpData.displayTitle} — Verified Specs | Wattly`,
+      schema: ['ItemList', 'BreadcrumbList', 'OfferCatalog', 'Sponsored Ad Pos #2'],
+      canonical: plpData.indexable
+        ? `INDEXABLE (index, follow) • Canonical: ${plpData.canonicalUrl}`
+        : `NOINDEX, FOLLOW (Faceted Filter/Sort) • Canonical → ${plpData.canonicalUrl}`,
+      sem: 'High-Intent SEO Category Hub + Google Search Dynamic Ad Target'
+    };
+  }
+  if (s === 6) return {
+    objective: 'UX',
+    slug: `wattly.in/search?q=${encodeURIComponent(state.searchText || 'earbuds')}`,
+    h1: 'Search Verified Electronics',
+    metaTitle: 'Search Results | Wattly India',
+    schema: ['noindex, follow (Internal Site Search Best Practice)'],
+    canonical: 'Meta Robots: noindex, follow (Prevents crawl budget waste)',
+    sem: 'Typo-Tolerance + Zero-Result Demand Capture -> Feeds Inventory & SEM Negatives'
+  };
+  if (s === 7) {
+    const p = getProd(state.selectedProductId);
+    return {
+      objective: 'Conversion',
+      slug: `wattly.in/${p.category}/${p.subCategory}/${p.id}-${p.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+      h1: p.name,
+      metaTitle: `Buy ${p.name} at ${fmtINR(p.price)} | Verified Specs — Wattly`,
+      schema: ['Product', 'Offer (INR, InStock)', `AggregateRating (${p.rating}★ / ${p.reviews})`, 'FAQPage', 'BreadcrumbList'],
+      canonical: 'Canonical: self (index, follow) + Merchant Center Feed Synced',
+      sem: state.arrivedFromSEM
+        ? 'SEM ACTIVE: Arrived via Google Shopping Ad — Message Match & Quality Score 9/10'
+        : 'Google Shopping Landing Page Ready (Price, PIN ETA, Verified Specs above fold)'
+    };
+  }
+  if (s === 8) return {
+    objective: 'Conversion',
+    slug: 'wattly.in/cart',
+    h1: 'Your Wattly Shopping Cart',
+    metaTitle: 'Shopping Cart | Wattly India',
+    schema: ['noindex, nofollow (Transactional Funnel)'],
+    canonical: 'Transactional Page — Excluded from XML Sitemap',
+    sem: 'CRO Mechanics: Bank Coupon Drawer, GST ITC Trust, +1 Cross-Sell Accessory Nudge'
+  };
+  if (s === 9) return {
+    objective: 'Conversion',
+    slug: 'wattly.in/checkout/address',
+    h1: 'Select Delivery Address',
+    metaTitle: 'Checkout Address | Wattly',
+    schema: ['noindex, nofollow'],
+    canonical: 'Checkout Step 1/2 — Reduced Friction Indian PIN Auto-fill',
+    sem: 'Abandonment Retargeting Trigger if user exits at Address step'
+  };
+  if (s === 10) return {
+    objective: 'Conversion',
+    slug: 'wattly.in/checkout/payment',
+    h1: 'Choose Payment Method',
+    metaTitle: 'Secure Payment (UPI / Cards / No-Cost EMI / COD) | Wattly',
+    schema: ['noindex, nofollow', 'PCI-DSS / NPCI UPI Intent'],
+    canonical: 'Checkout Step 2/2 — No-Cost EMI & UPI 1-Tap Boosts Prepaid Share',
+    sem: 'Conversion Optimizer: Zero-Fee COD + Instant Bank Offer Visibility'
+  };
+  if (s === 11) return {
+    objective: 'Conversion',
+    slug: `wattly.in/checkout/confirmed/${state.lastOrder.orderId}`,
+    h1: 'Order Confirmed!',
+    metaTitle: 'Order Confirmed | Wattly',
+    schema: ['GA4 purchase Event Fired', 'Conversion Pixel (Google Ads / Meta)'],
+    canonical: 'noindex, nofollow — Fires Purchase Value & Margin Attribution',
+    sem: 'Post-Purchase Attribution Completed (Order ID & GST Value Logged)'
+  };
+  if (s === 12) return {
+    objective: 'UX',
+    slug: `wattly.in/orders/${state.lastOrder.orderId}/track`,
+    h1: 'Live Delivery Tracking',
+    metaTitle: 'Track Order | Wattly',
+    schema: ['ParcelDelivery Status Event (WhatsApp / Push Updates)'],
+    canonical: 'Authenticated Account View (noindex)',
+    sem: 'Post-Purchase Anxiety Reduction — Cuts "WISMO" Support Tickets'
+  };
+  if (s === 13) return {
+    objective: 'UX',
+    slug: `wattly.in/orders/${state.lastOrder.orderId}/return`,
+    h1: 'Returns & Instant Replacement',
+    metaTitle: 'Easy Returns & Replacement | Wattly',
+    schema: ['MerchantReturnPolicy (7-Day Hassle-Free Replacement)'],
+    canonical: 'Authenticated View — Trust Signal Also Highlighted on PDP Schema',
+    sem: 'Retention Safeguard: Instant Replacement Retains Revenue vs Refund'
+  };
+  if (s === 14) return {
+    objective: 'Retention',
+    slug: `wattly.in/orders/${state.lastOrder.orderId}/review`,
+    h1: 'Submit Verified Spec Review',
+    metaTitle: 'Write Verified Review | Wattly',
+    schema: ['UserReview -> Feeds Product AggregateRating & Spec-Accuracy UGC'],
+    canonical: 'UGC Generation Loop — Powers Long-Tail SEO Keywords on PDP',
+    sem: 'Verified Spec Checklist Builds Defensible E-E-A-T Trust Moat'
+  };
+  return {
+    objective: 'Retention',
+    slug: 'wattly.in/account/reorder-hub',
+    h1: 'Re-order, Warranties & Accessories',
+    metaTitle: 'My Electronics Hub | Wattly',
+    schema: ['Customer LTV / Repeat Purchase & Warranty Lifecycle'],
+    canonical: 'Authenticated Retention Hub (noindex)',
+    sem: 'Increases Customer Lifetime Value (CLV) via 1-Tap Re-order & Accessory Cross-Sell'
+  };
+}
+
+function renderDMInspector() {
+  const info = getDMTelemetry();
+  const sMeta = SCREENS.find(x => x.id === state.screen);
+  document.getElementById('dmScreenTitle').textContent = `${sMeta.num} • ${sMeta.name}`;
+  const badge = document.getElementById('dmObjBadge');
+  badge.textContent = info.objective;
+  badge.className = `obj-pill obj-${info.objective}`;
+
+  const schemaTags = info.schema.map(tag => `<span class="dm-tag dm-tag-blue">${tag}</span>`).join('');
+  const isNoindex = info.canonical.includes('NOINDEX') || info.canonical.includes('noindex');
+
+  let pdpJsonLdHtml = '';
+  if (state.screen === 7) {
+    const prod = getProd(state.selectedProductId);
+    const jsonPreview = JSON.stringify({
+      '@type': 'Product',
+      name: prod.name,
+      offers: { '@type': 'Offer', priceCurrency: 'INR', price: prod.price, availability: 'InStock' },
+      aggregateRating: { '@type': 'AggregateRating', ratingValue: prod.rating, reviewCount: prod.reviews },
+      mainEntity: `${prod.faqs.length} FAQPage Q&As`
+    }, null, 2);
+    pdpJsonLdHtml = `
+      <div class="dm-row">
+        <div class="dm-k">Live PDP JSON-LD Preview</div>
+        <pre style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#0F172A;white-space:pre-wrap;line-height:1.35;margin-top:3px;">${jsonPreview}</pre>
+      </div>`;
+  }
+
+  document.getElementById('dmPanelBody').innerHTML = `
+    <div class="dm-row">
+      <div class="dm-k">Live SEO URL Slug</div>
+      <div class="dm-code">${info.slug}</div>
+    </div>
+    <div class="dm-row">
+      <div class="dm-k">H1 Heading</div>
+      <div class="dm-v">${info.h1}</div>
+    </div>
+    <div class="dm-row">
+      <div class="dm-k">Meta Title</div>
+      <div class="dm-v">${info.metaTitle}</div>
+    </div>
+    <div class="dm-row">
+      <div class="dm-k">Indexation &amp; Canonical Rule</div>
+      <div class="dm-v">
+        <span class="dm-tag ${isNoindex ? 'dm-tag-amber' : 'dm-tag-green'}">${info.canonical}</span>
+      </div>
+    </div>
+    <div class="dm-row">
+      <div class="dm-k">Structured Data / Schema.org</div>
+      <div>${schemaTags}</div>
+    </div>
+    ${pdpJsonLdHtml}
+    <div class="dm-row">
+      <div class="dm-k">SEM / CRO / Funnel Status</div>
+      <div class="dm-v">${info.sem}</div>
+    </div>
+    <div style="font-size:11px;color:var(--slate-500);padding:2px 2px 0;">
+      <strong style="color:var(--purple)">Tip:</strong> Dashed purple outlines inside the phone highlight <strong>Ad-Ready / SEM Slots</strong> on the current screen.
+    </div>
+  `;
+}
+
+/* ==========================================================================
+   5. TOP BAR & FOOTER RENDERERS
+   ========================================================================== */
+
+function renderTopBar() {
+  const s = state.screen;
+  const container = document.getElementById('appTopBarContainer');
+
+  if (s === 1) {
+    container.innerHTML = `
+      <div class="app-topbar" style="background:#F8FAFC;">
+        <div class="topbar-left">
+          <span class="badge badge-blue">Acquisition Entry Simulation</span>
+        </div>
+        <button class="btn btn-sm btn-outline" onclick="goScreen(3)">Open Wattly App &rarr;</button>
+      </div>`;
+    return;
+  }
+
+  if (s === 3 || s === 2) {
+    container.innerHTML = `
+      <div class="app-topbar">
+        <div class="wattly-wordmark" style="cursor:pointer" onclick="goScreen(3)">
+          <div class="wattly-mark">W</div>
+          <span>Wattly</span>
+          <span class="badge badge-emerald" style="font-size:9px;padding:2px 5px">VERIFIED</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button class="icon-btn" title="Returning User View" onclick="goScreen(2)" style="font-size:13px;width:auto;padding:0 8px;">🔔 2</button>
+          <button class="cart-pill-btn" onclick="goScreen(8)">🛒 <span class="cart-count-badge">${cartCount()}</span></button>
+        </div>
+      </div>`;
+    return;
+  }
+
+  const backMap = { 4: 3, 5: 4, 6: 3, 7: 5, 8: 7, 9: 8, 10: 9, 11: 3, 12: 11, 13: 12, 14: 12, 15: 3 };
+  const titleMap = {
+    4: 'Categories (SEO Tree)',
+    5: 'Verified Listings',
+    6: 'Search Wattly',
+    7: 'Product Details',
+    8: 'Shopping Cart',
+    9: 'Delivery Address',
+    10: 'Secure Payment',
+    11: 'Order Confirmed',
+    12: 'Track Order',
+    13: 'Returns & Replacement',
+    14: 'Write Verified Review',
+    15: 'Re-order & Warranty Hub'
+  };
+
+  container.innerHTML = `
+    <div class="app-topbar">
+      <div class="topbar-left">
+        <button class="icon-btn" onclick="goScreen(${backMap[s] || 3})" aria-label="Back">&larr;</button>
+        <div class="topbar-title">${titleMap[s] || 'Wattly'}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button class="icon-btn" onclick="goScreen(6)" aria-label="Search">🔍</button>
+        <button class="cart-pill-btn" onclick="goScreen(8)">🛒 <span class="cart-count-badge">${cartCount()}</span></button>
+      </div>
+    </div>`;
+}
+
+function renderFooter() {
+  const s = state.screen;
+  const container = document.getElementById('appFooterContainer');
+
+  if (s === 7) {
+    const p = getProd(state.selectedProductId);
+    container.innerHTML = `
+      <div class="sticky-cta-bar">
+        <div style="min-width:92px;">
+          <div style="font-size:15px;font-weight:800;color:var(--slate)">${fmtINR(p.price)}</div>
+          <div style="font-size:10px;color:var(--emerald);font-weight:700">Incl. 18% GST</div>
+        </div>
+        <button class="btn btn-outline" style="flex:1" onclick="addToCart('${p.id}', false)">Add to Cart</button>
+        <button class="btn btn-primary" style="flex:1" onclick="addToCart('${p.id}', true)">Buy Now</button>
+      </div>`;
+    return;
+  }
+
+  if (s === 8) {
+    const { total } = getCartTotals();
+    container.innerHTML = `
+      <div class="sticky-cta-bar">
+        <div style="flex:1">
+          <div style="font-size:11px;color:var(--slate-500);font-weight:600">Grand Total (GST Incl.)</div>
+          <div style="font-size:16px;font-weight:800;color:var(--slate)">${fmtINR(total)}</div>
+        </div>
+        <button class="btn btn-primary" style="min-width:170px" ${state.cart.length === 0 ? 'disabled' : ''} onclick="goScreen(9)">Select Address &rarr;</button>
+      </div>`;
+    return;
+  }
+
+  if (s === 9) {
+    container.innerHTML = `
+      <div class="sticky-cta-bar">
+        <button class="btn btn-primary btn-block" onclick="goScreen(10)">Continue to Payment &rarr;</button>
+      </div>`;
+    return;
+  }
+
+  if (s === 10) {
+    const { total } = getCartTotals();
+    const label = state.paymentMethod === 'cod' ? `Place COD Order (${fmtINR(total)})` : `Pay ${fmtINR(total)} & Place Order`;
+    container.innerHTML = `
+      <div class="sticky-cta-bar">
+        <button class="btn btn-emerald btn-block" onclick="placeOrder()">${label}</button>
+      </div>`;
+    return;
+  }
+
+  if (s === 1) {
+    container.innerHTML = '';
+    return;
+  }
+
+  const navItems = [
+    { id: 3, icon: '🏠', label: 'Home' },
+    { id: 4, icon: '🗂️', label: 'Categories' },
+    { id: 6, icon: '🔍', label: 'Search' },
+    { id: 8, icon: '🛒', label: `Cart (${cartCount()})` },
+    { id: 15, icon: '📦', label: 'Orders' }
+  ];
+  container.innerHTML = `
+    <nav class="bottom-nav">
+      ${navItems.map(n => `
+        <button class="bnav-item ${state.screen === n.id ? 'active' : ''}" onclick="goScreen(${n.id})">
+          <span class="bnav-icon">${n.icon}</span>
+          <span>${n.label}</span>
+        </button>`).join('')}
+    </nav>`;
+}
+
+/* ==========================================================================
+   6. INDIVIDUAL SCREEN RENDERERS (01 TO 15)
+   ========================================================================== */
+
+function renderScreen01() {
+  const p1 = getProd('p1');
+  return `
+    <div class="section" style="display:flex;flex-direction:column;gap:14px;">
+      <!-- ASO Play Store Preview -->
+      <div class="play-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <span style="font-size:11px;font-weight:800;color:#047857;display:flex;align-items:center;gap:5px;">
+            <span>▶</span> GOOGLE PLAY STORE (ASO PREVIEW)
+          </span>
+          <span class="badge badge-slate">App Store Optimization</span>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;">
+          <div style="width:58px;height:58px;border-radius:14px;background:linear-gradient(135deg,#2563EB,#0F172A);color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;flex-shrink:0;">W</div>
+          <div style="min-width:0;flex:1;">
+            <div style="font-size:15px;font-weight:800;color:var(--slate)">Wattly: Verified Electronics</div>
+            <div style="font-size:11.5px;color:var(--blue);font-weight:600;">Compare Specs &bull; Honest Reviews &bull; GST</div>
+            <div style="font-size:11px;color:var(--slate-500);margin-top:3px;">4.7 ★ (48K reviews) &bull; 1M+ Downloads &bull; Shopping</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;margin:10px 0;">
+          <span class="badge badge-slate">earbuds</span>
+          <span class="badge badge-slate">smartwatch</span>
+          <span class="badge badge-slate">verified specs</span>
+          <span class="badge badge-slate">gan charger</span>
+        </div>
+        <button class="btn btn-emerald btn-block" onclick="goScreen(3)">Install &amp; Open Wattly App</button>
+      </div>
+
+      <!-- Google Search SERP Simulation -->
+      <div class="serp-card">
+        <div style="font-size:11px;font-weight:800;color:var(--slate-500);margin-bottom:8px;">GOOGLE SEARCH SERP SIMULATION</div>
+        <div style="background:#F1F5F9;border-radius:999px;padding:8px 12px;font-size:12px;font-weight:600;color:var(--slate);display:flex;align-items:center;gap:6px;margin-bottom:12px;">
+          <span>🔍</span>
+          <span>best anc earbuds under 2000 india</span>
+        </div>
+
+        <!-- Google Shopping Ad (SEM) -->
+        <div class="ad-slot" style="border:1px solid #E2E8F0;border-radius:12px;padding:10px;margin-bottom:12px;cursor:pointer;" onclick="goScreen(7, {fromSEM:true, productId:'p1'})">
+          <span class="ad-badge-dm">SEM GOOGLE SHOPPING AD</span>
+          <div style="font-size:10.5px;font-weight:800;color:var(--slate);margin-bottom:6px;">Sponsored &bull; Google Shopping</div>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <div style="width:64px;height:64px;background:#F8FAFC;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              ${getProductSVG('p1', 54)}
+            </div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:12.5px;font-weight:700;color:#1A0DAB;">${p1.name}</div>
+              <div style="font-size:13px;font-weight:800;color:var(--slate);">${fmtINR(p1.price)} <span style="font-size:10.5px;color:var(--emerald)">Free delivery</span></div>
+              <div style="font-size:11px;color:var(--slate-500);">Wattly.in &bull; ★ ${p1.rating} (${p1.reviews.toLocaleString()})</div>
+            </div>
+            <span style="font-size:11px;font-weight:700;color:var(--blue)">Tap &rarr;</span>
+          </div>
+        </div>
+
+        <!-- Organic SEO Result #1 -->
+        <div style="border-top:1px solid #E2E8F0;padding-top:10px;cursor:pointer;" onclick="openPLPPreset({title:'Best ANC Earbuds Under ₹2,000 in India', baseSlug:'/audio/earbuds/anc-under-2000', breadcrumbs:['Home','Audio','Earbuds','ANC Under ₹2,000'], category:'audio', priceTier:'under2000'})">
+          <div style="font-size:11px;color:var(--slate-500);">https://wattly.in &rsaquo; audio &rsaquo; earbuds &rsaquo; anc-under-2000</div>
+          <div style="font-size:14px;font-weight:700;color:#1A0DAB;margin:3px 0;">Best ANC Earbuds Under ₹2,000 in India (2026) | Verified Specs</div>
+          <div style="font-size:11.5px;color:var(--slate-700);line-height:1.4;">Compare lab-verified 40dB ANC earbuds, real battery backup &amp; quad-mic call quality. GST invoice &amp; 1-day delivery across India.</div>
+          <div style="font-size:11px;color:#B45309;font-weight:700;margin-top:4px;">★★★★★ Rating: 4.5 (3,420) &bull; ₹1,799 to ₹1,999 &bull; In stock</div>
+          <div style="margin-top:8px;">
+            <span class="badge badge-blue">Deep-link to Filtered PLP &rarr;</span>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderScreen02() {
+  const p1 = getProd('p1');
+  const p5 = getProd('p5');
+  return `
+    <div class="section" style="display:flex;flex-direction:column;gap:12px;">
+      <!-- Simulated Push Notification -->
+      <div style="background:var(--slate);color:#fff;border-radius:14px;padding:12px;cursor:pointer;" onclick="goScreen(7,{productId:'p1', fromSEM:false})">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <span style="font-size:10.5px;font-weight:800;color:#34D399;">🔔 PUSH ALERT &bull; JUST NOW</span>
+          <span style="font-size:10px;opacity:0.7;">Wattly Price Tracker</span>
+        </div>
+        <div style="font-size:13px;font-weight:700;">Price Drop: ${p1.name} is now ${fmtINR(p1.price)}!</div>
+        <div style="font-size:11.5px;color:#CBD5E1;margin-top:2px;">₹200 cheaper than last week + Extra ₹200 off with code WATTLY200. Tap to buy &rarr;</div>
+      </div>
+
+      <!-- Greeting Card -->
+      <div class="card" style="background:linear-gradient(135deg,#EFF6FF,#FFFFFF);">
+        <div style="font-size:15px;font-weight:800;color:var(--slate);">Welcome back, Aarav 👋</div>
+        <div style="font-size:12px;color:var(--slate-500);margin-top:2px;">Delivering to <strong>Mumbai 400050</strong> &bull; 2 saved price alerts active</div>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button class="btn btn-sm btn-primary" onclick="goScreen(3)">Explore Storefront</button>
+          <button class="btn btn-sm btn-outline" onclick="goScreen(15)">Past Orders</button>
+        </div>
+      </div>
+
+      <!-- Continue Researching -->
+      <div>
+        <div class="section-head">
+          <div class="section-title">Continue Researching</div>
+          <button class="section-link" onclick="goScreen(5)">Compare Specs &rarr;</button>
+        </div>
+        <div class="card" style="display:flex;gap:10px;align-items:center;cursor:pointer;" onclick="goScreen(7,{productId:'p1', fromSEM:false})">
+          <div style="width:66px;height:66px;background:#F8FAFC;border-radius:10px;display:flex;align-items:center;justify-content:center;">${getProductSVG('p1', 56)}</div>
+          <div style="flex:1;">
+            <span class="badge badge-emerald">Spec Match 96%</span>
+            <div style="font-size:13px;font-weight:700;margin-top:3px;">${p1.name}</div>
+            <div style="font-size:11.5px;color:var(--slate-500);">You compared vs boAt Nirvana Ion ANC</div>
+            <div class="price-row" style="margin-top:3px;">
+              <span class="price-now">${fmtINR(p1.price)}</span>
+              <span class="price-off">₹200 Price Drop</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Saved Price Drop Alerts -->
+      <div>
+        <div class="section-head">
+          <div class="section-title">Saved Price-Drop Alerts</div>
+          <span class="badge badge-amber">Live Tracking</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          ${[p1, p5].map(item => `
+            <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <div style="display:flex;align-items:center;gap:10px;cursor:pointer;" onclick="goScreen(7,{productId:'${item.id}', fromSEM:false})">
+                <div style="width:46px;height:46px;background:#F8FAFC;border-radius:9px;display:flex;align-items:center;justify-content:center;">${getProductSVG(item.id, 40)}</div>
+                <div>
+                  <div style="font-size:12.5px;font-weight:700;">${item.name}</div>
+                  <div style="font-size:11.5px;color:var(--slate-500);">Target: ${fmtINR(item.price)} &bull; ★ ${item.rating}</div>
+                </div>
+              </div>
+              <button class="btn btn-sm btn-outline" onclick="showToast('Price drop alert kept active for ${item.brand}')">🔔 Active</button>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderScreen03() {
+  const categories = [
+    { icon: '🎧', label: 'Earbuds', preset: { title: 'Best ANC Earbuds Under ₹2,000', baseSlug: '/audio/earbuds/anc-under-2000', breadcrumbs: ['Home', 'Audio', 'Earbuds'], category: 'audio', priceTier: 'all' } },
+    { icon: '⌚', label: 'Smartwatches', preset: { title: 'Calling Smartwatches', baseSlug: '/wearables/smartwatches', breadcrumbs: ['Home', 'Wearables', 'Smartwatches'], category: 'wearables', priceTier: 'all' } },
+    { icon: '📱', label: '5G Phones', preset: { title: 'Verified 5G Smartphones', baseSlug: '/phones/5g-smartphones', breadcrumbs: ['Home', 'Phones', '5G'], category: 'phones', priceTier: 'all' } },
+    { icon: '🔋', label: 'Power Banks', preset: { title: 'Fast-Charge Power Banks', baseSlug: '/accessories/power-banks', breadcrumbs: ['Home', 'Accessories', 'Power Banks'], category: 'accessories', searchQuery: 'PowerCore' } },
+    { icon: '🔌', label: 'GaN Chargers', preset: { title: '65W GaN Chargers', baseSlug: '/accessories/chargers', breadcrumbs: ['Home', 'Accessories', 'Chargers'], category: 'accessories', searchQuery: 'GaN' } },
+    { icon: '📷', label: 'Smart-Home', preset: { title: 'Smart-Home Cameras', baseSlug: '/smart-home/cameras', breadcrumbs: ['Home', 'Smart-Home', 'Cameras'], category: 'smarthome' } },
+    { icon: '🖱️', label: 'Laptop Acc.', preset: { title: 'Laptop Accessories', baseSlug: '/laptop-accessories/mice', breadcrumbs: ['Home', 'Laptop Acc.', 'Mice'], category: 'laptop-acc' } },
+    { icon: '📺', label: 'TVs & Audio', preset: { title: 'TVs & Dolby Soundbars', baseSlug: '/tv-audio/soundbars', breadcrumbs: ['Home', 'TVs & Audio'], category: 'tv-audio' } },
+    { icon: '🍳', label: 'Appliances', preset: { title: 'Kitchen Small Appliances', baseSlug: '/appliances/air-fryers', breadcrumbs: ['Home', 'Appliances'], category: 'appliances' } }
+  ];
+
+  const verifiedPicks = ['p1', 'p6', 'p7', 'p4'].map(getProd);
+  const p2 = getProd('p2');
+
+  return `
+    <div class="section" style="display:flex;flex-direction:column;gap:14px;">
+      <!-- Search Trigger -->
+      <div class="search-trigger" onclick="goScreen(6)">
+        <span>🔍</span>
+        <span>Search earbuds, 65W GaN, smartwatch...</span>
+      </div>
+
+      <!-- Festive Hero Banner -->
+      <div class="hero-banner">
+        <div class="hero-pill">✨ DIWALI / TECH UTSAV SALE &bull; LIVE</div>
+        <div style="font-size:17px;font-weight:800;line-height:1.25;">Verified Tech. Zero Spec Gimmicks.</div>
+        <div style="font-size:11.5px;color:#DBEAFE;margin-top:4px;">Extra 10% Instant Bank Discount + No-Cost EMI + 100% GST Invoice</div>
+        <div style="display:flex;gap:8px;margin-top:11px;">
+          <button class="btn btn-sm" style="background:#fff;color:var(--slate);" onclick="openPLPPreset({title:'Best ANC Earbuds Under ₹2,000 in India', baseSlug:'/audio/earbuds/anc-under-2000', breadcrumbs:['Home','Audio','Earbuds','ANC Under ₹2,000'], category:'audio', priceTier:'under2000'})">Shop Under ₹2,000</button>
+          <button class="btn btn-sm" style="background:rgba(255,255,255,0.16);color:#fff;" onclick="goScreen(4)">Browse Tree &rarr;</button>
+        </div>
+      </div>
+
+      <!-- 9-Category Grid -->
+      <div>
+        <div class="section-head">
+          <div class="section-title">Shop by Category</div>
+          <button class="section-link" onclick="goScreen(4)">Full Taxonomy &rarr;</button>
+        </div>
+        <div class="cat-grid">
+          ${categories.map((c, idx) => `
+            <div class="cat-tile" onclick='openPLPPreset(${JSON.stringify(c.preset)})'>
+              <div style="font-size:20px;">${c.icon}</div>
+              <span>${c.label}</span>
+            </div>`).join('')}
+        </div>
+      </div>
+
+      <!-- Sponsored / Brand Spotlight Ad Slot -->
+      <div class="card ad-slot" style="background:linear-gradient(135deg,#FFFBEB,#FFFFFF);border-color:#FDE68A;cursor:pointer;" onclick="goScreen(7,{productId:'p2', fromSEM:false})">
+        <span class="ad-badge-dm">AD-READY: BRAND SPOTLIGHT</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span class="badge badge-amber">Sponsored &bull; Brand Spotlight</span>
+          <span style="font-size:11px;font-weight:700;color:var(--blue)">View Offer &rarr;</span>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <div style="width:62px;height:62px;background:#fff;border-radius:10px;border:1px solid #FDE68A;display:flex;align-items:center;justify-content:center;">${getProductSVG('p2', 54)}</div>
+          <div style="flex:1;">
+            <div style="font-size:13px;font-weight:800;">boAt Nirvana Ion ANC — 120H Marathon</div>
+            <div style="font-size:11px;color:var(--slate-700);">32dB ANC &bull; Dual EQ &bull; Now at <strong>${fmtINR(p2.price)}</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Verified Specs Collection -->
+      <div>
+        <div class="section-head">
+          <div class="section-title">✅ Verified Specs Collection</div>
+          <button class="section-link" onclick="openPLPPreset({title:'All Verified Electronics', baseSlug:'/electronics', breadcrumbs:['Home','All Verified'], category:'all', priceTier:'all'})">View All</button>
+        </div>
+        <div class="grid-2">
+          ${verifiedPicks.map(p => renderProdCardHTML(p)).join('')}
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderProdCardHTML(p, isSponsoredSlot = false) {
+  const off = Math.round(((p.mrp - p.price) / p.mrp) * 100);
+  return `
+    <div class="prod-card ${isSponsoredSlot ? 'ad-slot' : ''}" onclick="goScreen(7,{productId:'${p.id}', fromSEM:false})">
+      ${isSponsoredSlot ? '<span class="ad-badge-dm">AD-READY: PLP POS #2</span>' : ''}
+      <div class="prod-thumb">
+        ${getProductSVG(p.id, 78)}
+        ${isSponsoredSlot
+          ? '<span class="badge badge-amber" style="position:absolute;top:6px;left:6px;font-size:9px;">Sponsored</span>'
+          : '<span class="badge badge-emerald" style="position:absolute;top:6px;left:6px;font-size:9px;">✓ Verified</span>'}
+      </div>
+      <div class="prod-name">${p.name}</div>
+      <div class="prod-spec-mini">${p.shortSpec}</div>
+      <div style="display:flex;align-items:center;gap:5px;">
+        <span class="rating-pill">${p.rating} ★</span>
+        <span style="font-size:10.5px;color:var(--slate-500);">(${p.reviews.toLocaleString()})</span>
+      </div>
+      <div class="price-row">
+        <span class="price-now">${fmtINR(p.price)}</span>
+        <span class="price-mrp">${fmtINR(p.mrp)}</span>
+        <span class="price-off">${off}% off</span>
+      </div>
+      <div style="font-size:10px;color:var(--slate-500);font-weight:600;">🚚 ${p.deliveryText}</div>
+    </div>`;
+}
+
+function renderScreen04() {
+  return `
+    <div class="section" style="display:flex;flex-direction:column;gap:10px;">
+      <div class="card" style="background:#EFF6FF;border-color:#BFDBFE;">
+        <div style="font-size:13px;font-weight:800;color:var(--slate);">3-Level SEO Category Taxonomy</div>
+        <div style="font-size:11.5px;color:var(--slate-700);margin-top:3px;">
+          Category &rarr; Sub-Category &rarr; Article Type. Tapping any Article Type opens its clean SEO landing URL.
+        </div>
+      </div>
+
+      ${TAXONOMY.map(cat => {
+        const isOpen = state.expandedTaxCat === cat.id;
+        return `
+          <div class="card" style="padding:0;overflow:hidden;">
+            <button style="width:100%;background:${isOpen ? '#0F172A' : '#FFFFFF'};color:${isOpen ? '#FFFFFF' : 'var(--slate)'};border:none;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-weight:800;font-size:13.5px;"
+              onclick="state.expandedTaxCat='${cat.id}';renderApp();">
+              <span>L1: ${cat.name} <span style="font-size:11px;font-weight:500;opacity:0.75;">(${cat.slug})</span></span>
+              <span>${isOpen ? '▾' : '▸'}</span>
+            </button>
+            ${isOpen ? `
+              <div style="padding:10px 12px;display:flex;flex-direction:column;gap:10px;background:#F8FAFC;">
+                ${cat.subs.map(sub => `
+                  <div style="background:#fff;border:1px solid #E2E8F0;border-radius:11px;padding:10px;">
+                    <div style="font-size:12px;font-weight:800;color:var(--slate-700);margin-bottom:6px;">
+                      L2: ${sub.name} <span style="font-family:monospace;font-size:10.5px;color:var(--blue);">${sub.slug}</span>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:6px;">
+                      ${sub.articles.map(art => `
+                        <button class="btn btn-outline btn-sm" style="justify-content:space-between;text-align:left;padding:8px 10px;"
+                          onclick='openPLPPreset({title:"${art.name} in India", baseSlug:"${art.slug}", breadcrumbs:["Home","${cat.name}","${sub.name}","${art.name}"], category:"${art.filter.category}", priceTier:"${art.filter.priceMax ? 'under2000' : 'all'}", searchQuery:"${art.filter.search || ''}"})'>
+                          <span><strong>L3:</strong> ${art.name}</span>
+                          <span style="font-family:monospace;font-size:10px;color:var(--emerald);">${art.slug} &rarr;</span>
+                        </button>`).join('')}
+                    </div>
+                  </div>`).join('')}
+              </div>` : ''}
+          </div>`;
+      }).join('')}
+    </div>`;
+}
+
+function renderScreen05() {
+  const { list, indexable, fullUrl, displayTitle } = computePLPData();
+  const p = state.plp;
+  const brands = ['all', ...new Set(PRODUCTS.filter(x => p.category === 'all' || x.category === p.category).map(x => x.brand))];
+
+  // Position #2 sponsored slot logic
+  const gridCards = list.map((item, idx) => renderProdCardHTML(item, idx === 1));
+
+  return `
+    <div class="section" style="display:flex;flex-direction:column;gap:10px;">
+      <!-- Breadcrumbs -->
+      <div style="font-size:11px;color:var(--slate-500);font-weight:600;">
+        ${p.breadcrumbs.join(' &rsaquo; ')}
+      </div>
+
+      <!-- SEO H1 + Intro Copy -->
+      <div>
+        <h1 style="font-size:16px;font-weight:800;color:var(--slate);line-height:1.25;">${displayTitle}</h1>
+        <p style="font-size:11.5px;color:var(--slate-700);margin-top:4px;line-height:1.45;">
+          Compare lab-verified specs, real battery backup, and honest buyer ratings. All prices include 18% GST with fast India delivery.
+        </p>
+      </div>
+
+      <!-- SEO Indexation Live Pill -->
+      <div style="display:flex;align-items:center;justify-content:space-between;background:${indexable ? '#ECFDF5' : '#FFFBEB'};border:1px solid ${indexable ? '#A7F3D0' : '#FDE68A'};border-radius:9px;padding:6px 9px;font-size:10.5px;">
+        <span style="font-family:monospace;color:var(--slate);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:235px;">${fullUrl}</span>
+        <span style="font-weight:800;color:${indexable ? '#047857' : '#B45309'};">${indexable ? 'INDEXABLE' : 'CANONICALIZED'}</span>
+      </div>
+
+      <!-- Filter Chips -->
+      <div class="chip-row">
+        <button class="chip ${p.priceTier === 'under2000' ? 'active' : ''}" onclick="state.plp.priceTier = state.plp.priceTier==='under2000'?'all':'under2000'; renderApp();">Under ₹2,000</button>
+        <button class="chip ${p.priceTier === '2kto5k' ? 'active' : ''}" onclick="state.plp.priceTier = state.plp.priceTier==='2kto5k'?'all':'2kto5k'; renderApp();">₹2,000–₹5,000</button>
+        <button class="chip ${p.minRating === 4.5 ? 'active' : ''}" onclick="state.plp.minRating = state.plp.minRating===4.5?0:4.5; renderApp();">4.5★ &amp; Above</button>
+        <button class="chip ${p.fastDelivery ? 'active' : ''}" onclick="state.plp.fastDelivery = !state.plp.fastDelivery; renderApp();">Tomorrow Delivery</button>
+      </div>
+
+      <!-- Brand Pills + Sort Dropdown -->
+      <div style="display:flex;gap:6px;align-items:center;justify-content:space-between;">
+        <div class="chip-row" style="flex:1;">
+          ${brands.map(b => `
+            <button class="chip ${p.brand === b ? 'active' : ''}" onclick="state.plp.brand='${b}';renderApp();">${b === 'all' ? 'All Brands' : b}</button>
+          `).join('')}
+        </div>
+        <select class="screen-select" style="font-size:11px;padding:5px 8px;" onchange="state.plp.sort=this.value;renderApp();">
+          <option value="relevance" ${p.sort === 'relevance' ? 'selected' : ''}>Sort: Featured</option>
+          <option value="price_asc" ${p.sort === 'price_asc' ? 'selected' : ''}>Price: Low-High</option>
+          <option value="price_desc" ${p.sort === 'price_desc' ? 'selected' : ''}>Price: High-Low</option>
+          <option value="rating" ${p.sort === 'rating' ? 'selected' : ''}>Top Rated</option>
+        </select>
+      </div>
+
+      <!-- 2-Column Product Grid -->
+      ${list.length > 0
+        ? `<div class="grid-2">${gridCards.join('')}</div>`
+        : `<div class="card" style="text-align:center;padding:24px;">
+            <div style="font-size:13px;font-weight:700;">No products match these filters</div>
+            <button class="btn btn-sm btn-primary" style="margin-top:8px;" onclick="openPLPPreset({title:'All Verified Electronics', baseSlug:'/electronics', breadcrumbs:['Home','All'], category:'all', priceTier:'all'})">Reset Filters</button>
+          </div>`}
+
+      <!-- Bottom SEO Buying Guide Snippet -->
+      <div class="card" style="background:#F8FAFC;margin-top:4px;">
+        <div style="font-size:12.5px;font-weight:800;color:var(--slate);margin-bottom:4px;">📘 Wattly Buying Guide: Choosing Verified Electronics</div>
+        <p style="font-size:11.5px;color:var(--slate-700);line-height:1.5;">
+          When comparing earbuds under ₹2,000 or fast chargers in India, prioritize <strong>lab-tested ANC dB ratings</strong>, <strong>Quad-Mic ENC</strong> for noisy commutes, and <strong>BIS-certified</strong> battery/adapter protection. Every Wattly listing highlights verified specs over marketing claims.
+        </p>
+      </div>
+    </div>`;
+}
+
+function renderScreen06() {
+  const { corrected, results } = runTypoSearch(state.searchText);
+  const q = state.searchText.trim();
+
+  return `
+    <div class="section" style="display:flex;flex-direction:column;gap:12px;">
+      <!-- Live Search Input -->
+      <div style="display:flex;gap:8px;">
+        <input id="liveSearchInput" class="input" type="text" placeholder="Try 'earbds', 'smartwach', '65w', or 'ps5'..."
+          value="${state.searchText.replace(/"/g, '&quot;')}" oninput="state.searchText=this.value;renderSearchResultsOnly();" />
+        ${q ? `<button class="btn btn-sm btn-outline" onclick="state.searchText='';renderApp();">Clear</button>` : ''}
+      </div>
+
+      <!-- Quick Typo & Zero-Result Test Chips -->
+      <div>
+        <div style="font-size:11px;font-weight:700;color:var(--slate-500);margin-bottom:5px;">TRY TYPING OR TAP A TEST QUERY:</div>
+        <div class="chip-row">
+          <button class="chip" onclick="state.searchText='earbds';renderApp();">Typo: "earbds"</button>
+          <button class="chip" onclick="state.searchText='smartwach';renderApp();">Typo: "smartwach"</button>
+          <button class="chip" onclick="state.searchText='chager';renderApp();">Typo: "chager"</button>
+          <button class="chip" onclick="state.searchText='ps5 pro';renderApp();">Zero-Result: "ps5 pro"</button>
+        </div>
+      </div>
+
+      <div id="searchDynamicArea">
+        ${renderSearchBodyHTML(q, corrected, results)}
+      </div>
+    </div>`;
+}
+
+function renderSearchBodyHTML(q, corrected, results) {
+  if (!q) {
+    return `
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div>
+          <div class="section-title" style="margin-bottom:8px;">🔥 Trending Searches in India</div>
+          <div style="display:flex;flex-wrap:wrap;gap:7px;">
+            ${['ANC Earbuds', '65W GaN', 'PowerCore 20000', 'Amazfit', 'Air Fryer'].map(t => `
+              <button class="chip" onclick="state.searchText='${t}';renderApp();">${t}</button>`).join('')}
+          </div>
+        </div>
+        <div class="card">
+          <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;">Autosuggest Ready</div>
+          <div style="font-size:11.5px;color:var(--slate-500);">Wattly search handles spelling mistakes (<em>earbds &rarr; earbuds</em>) and captures zero-result demand for new SKUs.</div>
+        </div>
+      </div>`;
+  }
+
+  if (results.length > 0) {
+    return `
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        ${corrected ? `
+          <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px 10px;font-size:12px;">
+            Showing results for <strong style="color:var(--blue)">"${corrected}"</strong> (typo corrected from <em>"${q}"</em>)
+          </div>` : ''}
+        <div style="font-size:11.5px;font-weight:700;color:var(--slate-500);">${results.length} VERIFIED MATCHES</div>
+        ${results.map(p => `
+          <div class="card" style="display:flex;gap:10px;align-items:center;cursor:pointer;" onclick="goScreen(7,{productId:'${p.id}', fromSEM:false})">
+            <div style="width:52px;height:52px;background:#F8FAFC;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${getProductSVG(p.id, 44)}</div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:13px;font-weight:700;">${p.name}</div>
+              <div style="font-size:11px;color:var(--slate-500);">${p.shortSpec}</div>
+              <div style="font-size:12.5px;font-weight:800;margin-top:2px;">${fmtINR(p.price)} <span class="rating-pill" style="margin-left:4px;">${p.rating} ★</span></div>
+            </div>
+            <span style="color:var(--blue);font-weight:700;">&rarr;</span>
+          </div>`).join('')}
+      </div>`;
+  }
+
+  return `
+    <div class="card" style="text-align:center;padding:18px 14px;">
+      <div style="font-size:28px;margin-bottom:6px;">🔎</div>
+      <div style="font-size:14px;font-weight:800;color:var(--slate);">No verified listings for "${q}" yet</div>
+      <div style="font-size:11.5px;color:var(--slate-500);margin:5px 0 12px;">
+        Want us to source <strong>${q}</strong> with verified specs &amp; GST invoice? Submit a Catalogue Request!
+      </div>
+      <div style="display:flex;gap:6px;">
+        <input id="reqEmailInput" class="input" type="text" placeholder="Notify mobile/email (optional)" value="aarav@example.in"/>
+        <button class="btn btn-primary btn-sm" style="white-space:nowrap;" onclick="state.catalogueRequests.push('${q.replace(/'/g, '')}');showToast('Catalogue request logged for ${q.replace(/'/g, '')}!');">Request SKU</button>
+      </div>
+      ${state.catalogueRequests.length ? `<div style="font-size:11px;color:var(--emerald);font-weight:700;margin-top:8px;">✓ Requested: ${state.catalogueRequests.join(', ')}</div>` : ''}
+    </div>`;
+}
+
+function renderSearchResultsOnly() {
+  const area = document.getElementById('searchDynamicArea');
+  if (!area) return;
+  const { corrected, results } = runTypoSearch(state.searchText);
+  area.innerHTML = renderSearchBodyHTML(state.searchText.trim(), corrected, results);
+  if (state.dmInspector) renderDMInspector();
+}
+
+function renderScreen07() {
+  const p = getProd(state.selectedProductId);
+  const rival = getProd(p.compareWith);
+  const off = Math.round(((p.mrp - p.price) / p.mrp) * 100);
+  const galleryLabels = ['Product View', 'Spec Callout', 'In the Box'];
+  const sponsoredAlt = PRODUCTS.filter(x => x.id !== p.id).slice(0, 3);
+
+  return `
+    <div style="display:flex;flex-direction:column;gap:10px;padding-bottom:16px;">
+      ${state.arrivedFromSEM ? `
+        <div class="ad-slot" style="margin:10px 14px 0;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px 11px;display:flex;align-items:center;justify-content:space-between;">
+          <span class="ad-badge-dm">SEM LANDING MATCH</span>
+          <span style="font-size:11px;font-weight:700;color:#1E40AF;">✨ Arrived via Google Shopping Ad &bull; Price &amp; Stock Matched</span>
+          <button style="background:none;border:none;font-size:12px;cursor:pointer;color:#1E40AF;" onclick="state.arrivedFromSEM=false;renderApp();">&times;</button>
+        </div>` : ''}
+
+      <!-- Gallery -->
+      <div style="background:#fff;padding:12px 14px;border-bottom:1px solid #E2E8F0;">
+        <div style="height:170px;background:#F8FAFC;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;">
+          ${state.pdpViewIdx === 0 ? getProductSVG(p.id, 130) : ''}
+          ${state.pdpViewIdx === 1 ? `<div style="text-align:center;padding:14px;">${getProductSVG(p.id, 84)}<div class="badge badge-emerald" style="margin-top:6px;">${p.shortSpec}</div></div>` : ''}
+          ${state.pdpViewIdx === 2 ? `<div style="text-align:center;padding:14px;font-size:12px;color:var(--slate-700);font-weight:600;"><div style="font-size:28px;margin-bottom:6px;">📦</div>Includes: ${p.name}, USB-C Cable, User Manual &amp; GST Warranty Card</div>` : ''}
+          <span class="badge badge-emerald" style="position:absolute;top:10px;left:10px;">✓ Wattly Verified Specs</span>
+        </div>
+        <div style="display:flex;justify-content:center;gap:6px;margin-top:8px;">
+          ${galleryLabels.map((lbl, idx) => `
+            <button class="chip ${state.pdpViewIdx === idx ? 'active' : ''}" style="font-size:10.5px;padding:4px 9px;" onclick="state.pdpViewIdx=${idx};renderApp();">${lbl}</button>
+          `).join('')}
+        </div>
+
+        <!-- Title, Rating, Price -->
+        <div style="margin-top:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:11px;font-weight:700;color:var(--blue);">${p.brand} Official</span>
+            <span class="rating-pill">${p.rating} ★ &bull; ${p.reviews.toLocaleString()}</span>
+          </div>
+          <h1 style="font-size:16.5px;font-weight:800;color:var(--slate);margin:4px 0;">${p.name}</h1>
+          <div class="price-row">
+            <span style="font-size:20px;font-weight:900;color:var(--slate);">${fmtINR(p.price)}</span>
+            <span class="price-mrp">${fmtINR(p.mrp)}</span>
+            <span class="price-off">${off}% OFF</span>
+          </div>
+          <div style="font-size:11px;color:var(--slate-700);margin-top:3px;">
+            Inclusive of 18% GST &bull; No-Cost EMI from <strong>${fmtINR(Math.round(p.price / 6))}/mo</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- PIN Code Checker & Seller -->
+      <div class="section" style="padding-top:2px;padding-bottom:2px;display:flex;flex-direction:column;gap:10px;">
+        <div class="card">
+          <div style="font-size:12px;font-weight:800;margin-bottom:6px;">📍 Check Delivery &amp; COD Availability</div>
+          <div style="display:flex;gap:6px;">
+            <input id="pinInput" class="input" maxlength="6" value="${state.pdpPin}" placeholder="Enter 6-digit PIN" style="padding:7px 10px;"/>
+            <button class="btn btn-sm btn-dark" onclick="checkPinCode()">Check</button>
+          </div>
+          <div style="font-size:11.5px;font-weight:600;margin-top:6px;color:${state.pdpPinResult.valid ? '#047857' : '#B91C1C'};">
+            ${state.pdpPinResult.text}
+          </div>
+          <div style="margin-top:8px;padding-top:8px;border-top:1px solid #E2E8F0;display:flex;justify-content:space-between;font-size:11px;color:var(--slate-700);">
+            <span>Sold by: <strong>${p.seller}</strong> (${p.sellerRating}★)</span>
+            <span class="badge badge-blue">GST Invoice</span>
+          </div>
+        </div>
+
+        <!-- Verified Spec Table -->
+        <div class="card">
+          <div class="section-head" style="margin-bottom:6px;">
+            <div style="font-size:13px;font-weight:800;">✅ Verified Specifications</div>
+            <span class="badge badge-emerald">Lab Checked</span>
+          </div>
+          <table class="cmp-table">
+            ${p.specs.map(([k, v]) => `<tr><th style="width:40%;">${k}</th><td>${v}</td></tr>`).join('')}
+          </table>
+        </div>
+
+        <!-- Side-by-Side Spec Comparison -->
+        <div class="card">
+          <div style="font-size:13px;font-weight:800;margin-bottom:6px;">⚖️ Quick Side-by-Side Compare</div>
+          <table class="cmp-table">
+            <tr>
+              <th>Spec</th>
+              <th style="background:#EFF6FF;color:var(--blue);">${p.name.split(' ').slice(0,3).join(' ')}</th>
+              <th>${rival.name.split(' ').slice(0,3).join(' ')}</th>
+            </tr>
+            <tr>
+              <th>Price</th>
+              <td class="${p.price <= rival.price ? 'cmp-win' : ''}">${fmtINR(p.price)}</td>
+              <td class="${rival.price < p.price ? 'cmp-win' : ''}">${fmtINR(rival.price)}</td>
+            </tr>
+            <tr>
+              <th>Rating</th>
+              <td class="${p.rating >= rival.rating ? 'cmp-win' : ''}">${p.rating} ★</td>
+              <td class="${rival.rating > p.rating ? 'cmp-win' : ''}">${rival.rating} ★</td>
+            </tr>
+            <tr>
+              <th>Key Highlight</th>
+              <td>${p.specs[0][1]}</td>
+              <td>${rival.specs[0][1]}</td>
+            </tr>
+            <tr>
+              <th>Battery / Power</th>
+              <td>${p.specs[1][1]}</td>
+              <td>${rival.specs[1][1]}</td>
+            </tr>
+          </table>
+          <button class="btn btn-sm btn-outline btn-block" style="margin-top:8px;" onclick="goScreen(7,{productId:'${rival.id}', fromSEM:false})">Switch to ${rival.name} &rarr;</button>
+        </div>
+
+        <!-- Honest Reviews -->
+        <div class="card">
+          <div class="section-head" style="margin-bottom:6px;">
+            <div style="font-size:13px;font-weight:800;">⭐ Honest Review Breakdown</div>
+            <span class="rating-pill">${p.rating} ★</span>
+          </div>
+          <div style="font-size:11px;color:var(--slate-700);margin-bottom:8px;">
+            <strong>92%</strong> buyers say battery &amp; core specs match product claims.
+          </div>
+          ${p.reviewsList.map(r => `
+            <div style="border-top:1px solid #E2E8F0;padding-top:7px;margin-top:7px;">
+              <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;">
+                <span>${r.user} &bull; ${r.rating}★</span>
+                <span class="badge badge-emerald" style="font-size:9.5px;">${r.tag}</span>
+              </div>
+              <div style="font-size:11.5px;color:var(--slate-700);margin-top:3px;">${r.text}</div>
+            </div>`).join('')}
+        </div>
+
+        <!-- Q&A Section -->
+        <div class="card">
+          <div style="font-size:13px;font-weight:800;margin-bottom:6px;">💬 Buyer Questions &amp; Answers</div>
+          ${p.qas.map(qa => `
+            <div style="font-size:11.5px;margin-bottom:7px;">
+              <div style="font-weight:700;color:var(--slate);">Q: ${qa.q}</div>
+              <div style="color:var(--slate-700);">A: ${qa.a}</div>
+            </div>`).join('')}
+          <div style="display:flex;gap:6px;margin-top:6px;">
+            <input id="qaInput" class="input" placeholder="Ask a question about specs..." style="padding:6px 9px;font-size:11.5px;"/>
+            <button class="btn btn-sm btn-outline" onclick="askProductQA()">Ask</button>
+          </div>
+        </div>
+
+        <!-- FAQ Accordion (Mapped to JSON-LD Schema) -->
+        <div>
+          <div style="font-size:13px;font-weight:800;margin-bottom:6px;">❓ Frequently Asked Questions (FAQ Schema)</div>
+          ${p.faqs.map((f, idx) => `
+            <div class="faq-item ${state.openFaqIdx === idx ? 'open' : ''}">
+              <button class="faq-q" onclick="state.openFaqIdx = state.openFaqIdx===${idx}?-1:${idx}; renderApp();">
+                <span>${f.q}</span>
+                <span>${state.openFaqIdx === idx ? '−' : '+'}</span>
+              </button>
+              <div class="faq-a">${f.a}</div>
+            </div>`).join('')}
+        </div>
+
+        <!-- Sponsored Alternatives Carousel (Ad-Ready) -->
+        <div class="ad-slot" style="padding:8px;border-radius:12px;">
+          <span class="ad-badge-dm">AD-READY: SPONSORED CAROUSEL</span>
+          <div class="section-head" style="margin-bottom:6px;">
+            <div style="font-size:12.5px;font-weight:800;">Sponsored Alternatives</div>
+            <span class="badge badge-amber" style="font-size:9.5px;">Sponsored</span>
+          </div>
+          <div class="h-scroll">
+            ${sponsoredAlt.map(sp => `
+              <div class="card" style="min-width:142px;padding:8px;cursor:pointer;" onclick="goScreen(7,{productId:'${sp.id}', fromSEM:false})">
+                <div style="height:64px;display:flex;align-items:center;justify-content:center;background:#F8FAFC;border-radius:8px;">${getProductSVG(sp.id, 52)}</div>
+                <div style="font-size:11.5px;font-weight:700;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${sp.name}</div>
+                <div style="font-size:12px;font-weight:800;">${fmtINR(sp.price)} <span style="color:var(--emerald);font-size:10px;">${sp.rating}★</span></div>
+              </div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function checkPinCode() {
+  const val = (document.getElementById('pinInput')?.value || '').trim();
+  state.pdpPin = val;
+  const cityMap = {
+    '400': 'Mumbai', '560': 'Bengaluru', '110': 'New Delhi',
+    '411': 'Pune', '500': 'Hyderabad', '600': 'Chennai', '700': 'Kolkata'
+  };
+  if (!/^\d{6}$/.test(val) || val === '000000') {
+    state.pdpPinResult = { valid: false, text: 'Enter a valid 6-digit Indian PIN code (e.g. 400001, 560001).' };
+  } else {
+    const city = cityMap[val.slice(0, 3)] || 'Metro/Tier-1 City';
+    state.pdpPinResult = { valid: true, text: `${city} ${val}: Free Delivery Tomorrow by 9 PM • COD Available` };
+  }
+  renderApp();
+}
+
+function askProductQA() {
+  const inp = document.getElementById('qaInput');
+  const q = inp ? inp.value.trim() : '';
+  if (!q) return;
+  getProd(state.selectedProductId).qas.push({ q, a: 'Answered by Wattly Tech Expert: Verified compatible as per India spec sheet.' });
+  showToast('Question posted to seller & tech experts!');
+  renderApp();
+}
+
+function renderScreen08() {
+  const { mrpTotal, subtotal, discount, total, baseTaxable, gstAmount } = getCartTotals();
+  const crossSell = getProd(state.cart.some(c => c.productId === 'p7') ? 'p6' : 'p7');
+
+  return `
+    <div class="section" style="display:flex;flex-direction:column;gap:11px;">
+      ${state.cart.length === 0 ? `
+        <div class="card" style="text-align:center;padding:28px 14px;">
+          <div style="font-size:32px;">🛒</div>
+          <div style="font-size:14px;font-weight:800;margin-top:6px;">Your Wattly Cart is empty</div>
+          <button class="btn btn-primary btn-sm" style="margin-top:10px;" onclick="goScreen(3)">Browse Verified Electronics</button>
+        </div>` : `
+        ${state.cart.map(c => {
+          const prod = getProd(c.productId);
+          return `
+            <div class="card" style="display:flex;gap:10px;align-items:center;">
+              <div style="width:62px;height:62px;background:#F8FAFC;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${getProductSVG(prod.id, 52)}</div>
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:13px;font-weight:700;">${prod.name}</div>
+                <div style="font-size:11px;color:var(--slate-500);">${prod.seller} &bull; ${prod.deliveryText}</div>
+                <div class="price-row" style="margin-top:4px;">
+                  <span class="price-now">${fmtINR(prod.price * c.qty)}</span>
+                  <span class="price-mrp">${fmtINR(prod.mrp * c.qty)}</span>
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;">
+                <div style="display:flex;align-items:center;border:1px solid #CBD5E1;border-radius:8px;overflow:hidden;">
+                  <button style="border:none;background:#F1F5F9;width:24px;height:24px;font-weight:800;cursor:pointer;" onclick="updateCartQty('${prod.id}', -1)">−</button>
+                  <span style="padding:0 8px;font-size:12px;font-weight:700;">${c.qty}</span>
+                  <button style="border:none;background:#F1F5F9;width:24px;height:24px;font-weight:800;cursor:pointer;" onclick="updateCartQty('${prod.id}', 1)">+</button>
+                </div>
+              </div>
+            </div>`;
+        }).join('')}
+
+        <!-- Coupon & Bank Offer Drawer -->
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;" onclick="state.couponOpen=!state.couponOpen;renderApp();">
+            <span style="font-size:12.5px;font-weight:800;">🏷️ Apply Coupon / Bank Offer</span>
+            <span style="font-size:12px;font-weight:700;color:var(--blue);">${state.couponCode ? state.couponCode + ' Applied' : 'View Offers'} ${state.couponOpen ? '▴' : '▾'}</span>
+          </div>
+          ${state.couponOpen ? `
+            <div style="margin-top:9px;display:flex;flex-direction:column;gap:6px;">
+              <button class="btn btn-sm ${state.couponCode==='WATTLY200'?'btn-emerald':'btn-outline'}" style="justify-content:space-between;" onclick="state.couponCode='WATTLY200';renderApp();">
+                <span>WATTLY200 — Flat ₹200 Off</span><span>${state.couponCode==='WATTLY200'?'✓ Applied':'Apply'}</span>
+              </button>
+              <button class="btn btn-sm ${state.couponCode==='HDFC10'?'btn-emerald':'btn-outline'}" style="justify-content:space-between;" onclick="state.couponCode='HDFC10';renderApp();">
+                <span>HDFC10 — 10% Instant Bank Discount</span><span>${state.couponCode==='HDFC10'?'✓ Applied':'Apply'}</span>
+              </button>
+              ${state.couponCode ? `<button class="btn btn-sm btn-outline" onclick="state.couponCode='';renderApp();">Remove Coupon</button>` : ''}
+            </div>` : ''}
+        </div>
+
+        <!-- Cross-Sell Accessory Nudge -->
+        <div class="card" style="background:#EFF6FF;border-color:#BFDBFE;display:flex;align-items:center;gap:10px;">
+          <div style="width:46px;height:46px;background:#fff;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${getProductSVG(crossSell.id, 38)}</div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:10.5px;font-weight:800;color:var(--blue);">SMART ACCESSORY NUDGE</div>
+            <div style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${crossSell.name}</div>
+            <div style="font-size:11.5px;font-weight:800;">${fmtINR(crossSell.price)}</div>
+          </div>
+          <button class="btn btn-sm btn-primary" onclick="addToCart('${crossSell.id}', false)">+ Add</button>
+        </div>
+
+        <!-- GST-Inclusive Price Breakdown -->
+        <div class="card">
+          <div style="font-size:12.5px;font-weight:800;margin-bottom:8px;">🧾 Price &amp; GST Breakdown</div>
+          <div style="display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--slate-700);">
+            <div style="display:flex;justify-content:space-between;"><span>Total MRP</span><span>${fmtINR(mrpTotal)}</span></div>
+            <div style="display:flex;justify-content:space-between;"><span>Wattly Selling Price</span><span>${fmtINR(subtotal)}</span></div>
+            <div style="display:flex;justify-content:space-between;color:var(--emerald);font-weight:700;"><span>Coupon / Bank Savings (${state.couponCode || 'None'})</span><span>−${fmtINR(discount)}</span></div>
+            <div style="display:flex;justify-content:space-between;"><span>Delivery Fee</span><span style="color:var(--emerald);font-weight:700;">FREE</span></div>
+            <div style="border-top:1px dashed #CBD5E1;margin:4px 0;"></div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--slate-500);"><span>Base Taxable Value</span><span>${fmtINR(baseTaxable)}</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--slate-500);"><span>Included GST (18%)</span><span>${fmtINR(gstAmount)}</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:800;color:var(--slate);margin-top:3px;"><span>Grand Total</span><span>${fmtINR(total)}</span></div>
+          </div>
+        </div>
+      `}
+    </div>`;
+}
+
+function updateCartQty(productId, delta) {
+  const idx = state.cart.findIndex(c => c.productId === productId);
+  if (idx === -1) return;
+  state.cart[idx].qty += delta;
+  if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+  renderApp();
+}
+
+function renderScreen09() {
+  return `
+    <div class="section" style="display:flex;flex-direction:column;gap:10px;">
+      <div style="font-size:12px;color:var(--slate-500);font-weight:700;">CHOOSE SAVED INDIAN ADDRESS</div>
+      ${state.addresses.map(a => `
+        <div class="card" style="cursor:pointer;border-color:${state.selectedAddressId === a.id ? 'var(--blue)' : '#E2E8F0'};background:${state.selectedAddressId === a.id ? '#EFF6FF' : '#fff'};"
+          onclick="state.selectedAddressId='${a.id}';renderApp();">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <span style="font-size:13px;font-weight:800;">${a.name} <span class="badge badge-slate" style="margin-left:4px;">${a.label}</span></span>
+            <span style="font-size:14px;">${state.selectedAddressId === a.id ? '🔘' : '⚪'}</span>
+          </div>
+          <div style="font-size:12px;color:var(--slate-700);line-height:1.4;">
+            ${a.street}, ${a.city}, ${a.state} &ndash; <strong>${a.pin}</strong>
+          </div>
+          <div style="font-size:11.5px;color:var(--slate-500);margin-top:4px;">Mobile: +91 ${a.mobile}</div>
+        </div>`).join('')}
+
+      <button class="btn btn-outline btn-block" onclick="state.showNewAddressForm=!state.showNewAddressForm;renderApp();">
+        ${state.showNewAddressForm ? '− Hide Address Form' : '+ Add New Address'}
+      </button>
+
+      ${state.showNewAddressForm ? `
+        <div class="card" style="display:flex;flex-direction:column;gap:8px;">
+          <div style="font-size:13px;font-weight:800;">New Delivery Address</div>
+          <div><label class="form-label">Full Name</label><input id="addrName" class="input" placeholder="e.g. Priya Nair"/></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div><label class="form-label">Mobile (10-digit)</label><input id="addrMobile" class="input" maxlength="10" placeholder="9876543210"/></div>
+            <div><label class="form-label">PIN Code</label><input id="addrPin" class="input" maxlength="6" placeholder="560001"/></div>
+          </div>
+          <div><label class="form-label">Flat / House / Street</label><input id="addrStreet" class="input" placeholder="12th Main, Indiranagar"/></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div><label class="form-label">City</label><input id="addrCity" class="input" placeholder="Bengaluru"/></div>
+            <div><label class="form-label">State</label><input id="addrState" class="input" placeholder="Karnataka"/></div>
+          </div>
+          <button class="btn btn-primary btn-block" onclick="saveNewAddress()">Save &amp; Select Address</button>
+        </div>` : ''}
+    </div>`;
+}
+
+function saveNewAddress() {
+  const name = document.getElementById('addrName').value.trim() || 'Priya Nair';
+  const mobile = document.getElementById('addrMobile').value.trim() || '9876543210';
+  const pin = document.getElementById('addrPin').value.trim() || '560001';
+  const street = document.getElementById('addrStreet').value.trim() || '12th Main Road, Indiranagar';
+  const city = document.getElementById('addrCity').value.trim() || 'Bengaluru';
+  const stateName = document.getElementById('addrState').value.trim() || 'Karnataka';
+  const id = 'a' + (state.addresses.length + 1);
+  state.addresses.push({ id, label: 'Other', name, mobile, pin, street, city, state: stateName });
+  state.selectedAddressId = id;
+  state.showNewAddressForm = false;
+  showToast(`Saved delivery address (${city} ${pin})`);
+  renderApp();
+}
+
+function renderScreen10() {
+  const { total } = getCartTotals();
+  const emiPerMonth = Math.round(total / state.emiMonths);
+
+  return `
+    <div class="section" style="display:flex;flex-direction:column;gap:10px;">
+      <div class="card" style="background:#EFF6FF;border-color:#BFDBFE;display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:12.5px;font-weight:700;">Amount Payable</span>
+        <span style="font-size:16px;font-weight:900;color:var(--blue);">${fmtINR(total)}</span>
+      </div>
+
+      <!-- UPI -->
+      <div class="card" style="border-color:${state.paymentMethod==='upi'?'var(--blue)':'#E2E8F0'};" onclick="state.paymentMethod='upi';renderApp();">
+        <div style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
+          <div>
+            <div style="font-size:13.5px;font-weight:800;">⚡ UPI (Instant &amp; Recommended)</div>
+            <div style="font-size:11px;color:var(--slate-500);">Google Pay, PhonePe, Paytm or any UPI ID</div>
+          </div>
+          <span>${state.paymentMethod==='upi'?'🔘':'⚪'}</span>
+        </div>
+        ${state.paymentMethod === 'upi' ? `
+          <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px;" onclick="event.stopPropagation()">
+            <div style="display:flex;gap:6px;">
+              ${['GPay', 'PhonePe', 'Paytm'].map(app => `
+                <button class="chip ${state.upiProvider===app?'active':''}" onclick="state.upiProvider='${app}';renderApp();">${app}</button>`).join('')}
+            </div>
+            <div style="display:flex;gap:6px;">
+              <input class="input" value="${state.upiId}" onchange="state.upiId=this.value" placeholder="name@okicici"/>
+              <button class="btn btn-sm btn-emerald" onclick="state.upiVerified=true;showToast('UPI ID Verified ✓')">Verify</button>
+            </div>
+          </div>` : ''}
+      </div>
+
+      <!-- Credit / Debit Cards -->
+      <div class="card" style="border-color:${state.paymentMethod==='card'?'var(--blue)':'#E2E8F0'};" onclick="state.paymentMethod='card';renderApp();">
+        <div style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
+          <div>
+            <div style="font-size:13.5px;font-weight:800;">💳 Credit / Debit Card</div>
+            <div style="font-size:11px;color:var(--emerald);font-weight:700;">HDFC / ICICI Cards eligible for instant discount</div>
+          </div>
+          <span>${state.paymentMethod==='card'?'🔘':'⚪'}</span>
+        </div>
+        ${state.paymentMethod === 'card' ? `
+          <div style="margin-top:9px;display:flex;flex-direction:column;gap:7px;" onclick="event.stopPropagation()">
+            <input class="input" value="4532 •••• •••• 8841" aria-label="Card number"/>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <input class="input" value="09/29" aria-label="Expiry"/>
+              <input class="input" value="•••" aria-label="CVV"/>
+            </div>
+          </div>` : ''}
+      </div>
+
+      <!-- No-Cost EMI -->
+      <div class="card" style="border-color:${state.paymentMethod==='emi'?'var(--blue)':'#E2E8F0'};" onclick="state.paymentMethod='emi';renderApp();">
+        <div style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
+          <div>
+            <div style="font-size:13.5px;font-weight:800;">📅 No-Cost EMI (0% Interest)</div>
+            <div style="font-size:11px;color:var(--slate-500);">Pay in easy monthly installments</div>
+          </div>
+          <span>${state.paymentMethod==='emi'?'🔘':'⚪'}</span>
+        </div>
+        ${state.paymentMethod === 'emi' ? `
+          <div style="margin-top:9px;" onclick="event.stopPropagation()">
+            <div style="display:flex;gap:6px;margin-bottom:6px;">
+              ${[3, 6, 9].map(m => `
+                <button class="chip ${state.emiMonths===m?'active':''}" onclick="state.emiMonths=${m};renderApp();">${m} Months</button>`).join('')}
+            </div>
+            <div style="font-size:12px;font-weight:700;color:var(--emerald);">
+              ${fmtINR(emiPerMonth)}/month &times; ${state.emiMonths} mos (Total Interest: ₹0)
+            </div>
+          </div>` : ''}
+      </div>
+
+      <!-- Cash on Delivery -->
+      <div class="card" style="border-color:${state.paymentMethod==='cod'?'var(--blue)':'#E2E8F0'};" onclick="state.paymentMethod='cod';renderApp();">
+        <div style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
+          <div>
+            <div style="font-size:13.5px;font-weight:800;">💵 Cash on Delivery (COD)</div>
+            <div style="font-size:11px;color:var(--slate-500);">Pay via Cash or UPI QR at your doorstep (₹0 fee)</div>
+          </div>
+          <span>${state.paymentMethod==='cod'?'🔘':'⚪'}</span>
+        </div>
+      </div>
+    </div>`;
+}
+
+function placeOrder() {
+  const { total } = getCartTotals();
+  const payLabels = {
+    upi: `UPI (${state.upiProvider} • ${state.upiId})`,
+    card: 'Credit Card (•••• 8841)',
+    emi: `No-Cost EMI (${state.emiMonths} Months)`,
+    cod: 'Cash on Delivery (Pay at Doorstep)'
+  };
+  state.lastOrder = {
+    orderId: 'WTL-2026-' + Math.floor(10000 + Math.random() * 89999),
+    items: state.cart.map(c => ({ ...c })),
+    total,
+    paymentLabel: payLabels[state.paymentMethod],
+    date: '29 Nov 2026',
+    eta: 'Tomorrow, 30 Nov by 9:00 PM',
+    trackingStep: 1
+  };
+  goScreen(11);
+}
+
+function renderScreen11() {
+  const ord = state.lastOrder;
+  const addr = state.addresses.find(a => a.id === state.selectedAddressId) || state.addresses[0];
+  const firstProd = getProd((ord.items[0] || { productId: 'p1' }).productId);
+
+  return `
+    <div class="section" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="card" style="text-align:center;padding:20px 14px;background:linear-gradient(180deg,#ECFDF5 0%,#FFFFFF 100%);border-color:#A7F3D0;">
+        <div style="width:54px;height:54px;border-radius:50%;background:var(--emerald);color:#fff;font-size:26px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;">✓</div>
+        <h1 style="font-size:18px;font-weight:900;color:var(--slate);">Order Confirmed!</h1>
+        <div style="font-size:12px;color:var(--slate-700);margin-top:3px;">Order ID: <strong>${ord.orderId}</strong></div>
+        <div class="badge badge-emerald" style="margin-top:8px;">GST Invoice Generated &amp; Emailed</div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:12.5px;font-weight:800;margin-bottom:8px;">Order Summary</div>
+        <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px;">
+          <div style="width:50px;height:50px;background:#F8FAFC;border-radius:9px;display:flex;align-items:center;justify-content:center;">${getProductSVG(firstProd.id, 42)}</div>
+          <div style="flex:1;">
+            <div style="font-size:12.5px;font-weight:700;">${firstProd.name} ${ord.items.length > 1 ? `+ ${ord.items.length - 1} more` : ''}</div>
+            <div style="font-size:11.5px;color:var(--slate-500);">Total Paid: <strong>${fmtINR(ord.total)}</strong> &bull; ${ord.paymentLabel}</div>
+          </div>
+        </div>
+        <div style="font-size:11.5px;color:var(--slate-700);border-top:1px solid #E2E8F0;padding-top:8px;">
+          <div><strong>Estimated Delivery:</strong> <span style="color:var(--emerald);font-weight:700;">${ord.eta}</span></div>
+          <div style="margin-top:3px;"><strong>Delivering to:</strong> ${addr.name}, ${addr.street}, ${addr.city} ${addr.pin}</div>
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-block" onclick="goScreen(12)">🚚 Track Order Live</button>
+      <button class="btn btn-outline btn-block" onclick="goScreen(3)">Continue Shopping</button>
+    </div>`;
+}
+
+function renderScreen12() {
+  const ord = state.lastOrder;
+  const steps = [
+    { title: 'Ordered', desc: `${ord.date}, 1:41 PM • Confirmed with ${ord.paymentLabel}` },
+    { title: 'Packed', desc: 'Quality & Spec Seal checked at Bhiwandi FC' },
+    { title: 'Shipped', desc: 'Dispatched via BlueDart Express Air' },
+    { title: 'Out for Delivery', desc: 'Delivery Partner Rajesh K. (+91 98200 XXXXX) • OTP: 4821' },
+    { title: 'Delivered', desc: 'Handed over securely with OTP verification' }
+  ];
+
+  return `
+    <div class="section" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-size:11px;color:var(--slate-500);font-weight:700;">ORDER #${ord.orderId}</div>
+          <div style="font-size:14px;font-weight:800;color:var(--slate);">${steps[ord.trackingStep].title}</div>
+        </div>
+        <button class="btn btn-sm btn-primary" onclick="state.lastOrder.trackingStep = Math.min(4, state.lastOrder.trackingStep + 1); renderApp();">
+          ${ord.trackingStep < 4 ? 'Simulate Next Stage &rarr;' : '✓ Delivered'}
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="timeline">
+          ${steps.map((st, idx) => {
+            const cls = idx < ord.trackingStep ? 'done' : (idx === ord.trackingStep ? (idx === 4 ? 'done' : 'current') : '');
+            return `
+              <div class="tl-step ${cls}">
+                <div class="tl-line"></div>
+                <div class="tl-dot">${idx <= ord.trackingStep ? '✓' : idx + 1}</div>
+                <div>
+                  <div style="font-size:13px;font-weight:800;color:var(--slate);">${st.title}</div>
+                  <div style="font-size:11.5px;color:var(--slate-500);margin-top:2px;">${st.desc}</div>
+                </div>
+              </div>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button class="btn btn-outline" onclick="goScreen(14)">⭐ Write Review</button>
+        <button class="btn btn-outline" onclick="goScreen(13)">🔄 Return / Replace</button>
+      </div>
+    </div>`;
+}
+
+function renderScreen13() {
+  const rs = state.returnState;
+  const prod = getProd((state.lastOrder.items[0] || { productId: 'p1' }).productId);
+
+  return `
+    <div class="section" style="display:flex;flex-direction:column;gap:11px;">
+      <div class="card" style="display:flex;gap:10px;align-items:center;">
+        <div style="width:48px;height:48px;background:#F8FAFC;border-radius:9px;display:flex;align-items:center;justify-content:center;">${getProductSVG(prod.id, 40)}</div>
+        <div>
+          <div style="font-size:13px;font-weight:800;">${prod.name}</div>
+          <div style="font-size:11px;color:var(--emerald);font-weight:700;">Eligible for 7-Day Wattly Instant Replacement</div>
+        </div>
+      </div>
+
+      ${rs.submittedId ? `
+        <div class="card" style="background:#ECFDF5;border-color:#A7F3D0;">
+          <div style="font-size:14px;font-weight:800;color:#047857;">✓ ${rs.action} Request Confirmed</div>
+          <div style="font-size:12px;color:var(--slate-700);margin-top:5px;">
+            Request ID: <strong>${rs.submittedId}</strong><br/>
+            Reason: ${rs.reason}<br/>
+            Doorstep Pickup Slot: <strong>${rs.slot}</strong>
+          </div>
+          <button class="btn btn-sm btn-outline" style="margin-top:10px;" onclick="state.returnState.submittedId=null;renderApp();">Modify Request</button>
+        </div>` : `
+        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <div>
+            <label class="form-label">Select Resolution</label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <button class="btn btn-sm ${rs.action==='Replacement'?'btn-primary':'btn-outline'}" onclick="state.returnState.action='Replacement';renderApp();">⚡ Instant Replacement</button>
+              <button class="btn btn-sm ${rs.action==='Refund'?'btn-primary':'btn-outline'}" onclick="state.returnState.action='Refund';renderApp();">💸 Refund to UPI</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="form-label">Reason for ${rs.action}</label>
+            <select class="screen-select" style="width:100%;" onchange="state.returnState.reason=this.value">
+              ${['Battery / Spec Mismatch', 'Defective / Not Powering On', 'Wrong Item Received', 'Physical Damage in Transit'].map(r => `
+                <option ${rs.reason===r?'selected':''}>${r}</option>`).join('')}
+            </select>
+          </div>
+
+          <div>
+            <label class="form-label">Choose Free Pickup Slot</label>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              ${['Tomorrow, 10 AM – 1 PM', 'Tomorrow, 2 PM – 6 PM', 'Day After, 10 AM – 1 PM'].map(sl => `
+                <button class="btn btn-sm ${rs.slot===sl?'btn-primary':'btn-outline'}" style="justify-content:space-between;" onclick="state.returnState.slot='${sl}';renderApp();">
+                  <span>${sl}</span><span>${rs.slot===sl?'✓':''}</span>
+                </button>`).join('')}
+            </div>
+          </div>
+
+          <button class="btn btn-primary btn-block" onclick="state.returnState.submittedId='RET-90412';renderApp();">Confirm Pickup Slot</button>
+        </div>`}
+    </div>`;
+}
+
+function renderScreen14() {
+  const rv = state.reviewState;
+  const prod = getProd((state.lastOrder.items[0] || { productId: 'p1' }).productId);
+
+  return `
+    <div class="section" style="display:flex;flex-direction:column;gap:11px;">
+      <div class="card" style="display:flex;gap:10px;align-items:center;">
+        <div style="width:46px;height:46px;background:#F8FAFC;border-radius:9px;display:flex;align-items:center;justify-content:center;">${getProductSVG(prod.id, 38)}</div>
+        <div>
+          <div style="font-size:13px;font-weight:800;">${prod.name}</div>
+          <span class="badge badge-emerald">✓ Verified Buyer</span>
+        </div>
+      </div>
+
+      ${rv.submitted ? `
+        <div class="card" style="background:#ECFDF5;border-color:#A7F3D0;">
+          <div style="font-size:14px;font-weight:800;color:#047857;">🎉 Thank you! Verified Review Published</div>
+          <div style="font-size:12px;color:var(--slate-700);margin-top:6px;">
+            <strong>${rv.rating} ★ &mdash; ${rv.headline}</strong><br/>
+            "${rv.body}"<br/>
+            <div style="margin-top:6px;">
+              <span class="badge badge-emerald">Battery Claim: ${rv.batteryMatch}</span>
+              <span class="badge badge-emerald">ANC Match: ${rv.ancMatch}</span>
+              <span class="badge badge-emerald">Seal Intact: ${rv.sealIntact}</span>
+            </div>
+          </div>
+          <button class="btn btn-sm btn-outline" style="margin-top:10px;" onclick="state.reviewState.submitted=false;renderApp();">Edit Review</button>
+        </div>` : `
+        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <div>
+            <label class="form-label">Overall Star Rating</label>
+            <div style="display:flex;gap:6px;">
+              ${[1, 2, 3, 4, 5].map(st => `
+                <button style="font-size:22px;background:none;border:none;cursor:pointer;color:${st <= rv.rating ? '#F59E0B' : '#CBD5E1'};" onclick="state.reviewState.rating=${st};renderApp();">★</button>`).join('')}
+            </div>
+          </div>
+
+          <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;">
+            <div style="font-size:12px;font-weight:800;color:var(--slate);">✅ Wattly Spec-Accuracy Checklist</div>
+            <div>
+              <div style="font-size:11.5px;font-weight:600;margin-bottom:4px;">Battery life matches claimed hours?</div>
+              <div style="display:flex;gap:6px;">
+                ${['Yes', 'Mostly', 'No'].map(v => `<button class="chip ${rv.batteryMatch===v?'active':''}" onclick="state.reviewState.batteryMatch='${v}';renderApp();">${v}</button>`).join('')}
+              </div>
+            </div>
+            <div>
+              <div style="font-size:11.5px;font-weight:600;margin-bottom:4px;">ANC / Core performance matches spec?</div>
+              <div style="display:flex;gap:6px;">
+                ${['Yes', 'Mostly', 'No'].map(v => `<button class="chip ${rv.ancMatch===v?'active':''}" onclick="state.reviewState.ancMatch='${v}';renderApp();">${v}</button>`).join('')}
+              </div>
+            </div>
+            <div>
+              <div style="font-size:11.5px;font-weight:600;margin-bottom:4px;">Original seal &amp; GST invoice intact?</div>
+              <div style="display:flex;gap:6px;">
+                ${['Yes', 'No'].map(v => `<button class="chip ${rv.sealIntact===v?'active':''}" onclick="state.reviewState.sealIntact='${v}';renderApp();">${v}</button>`).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="form-label">Review Headline</label>
+            <input class="input" value="${rv.headline.replace(/"/g, '&quot;')}" oninput="state.reviewState.headline=this.value"/>
+          </div>
+          <div>
+            <label class="form-label">Your Honest Experience</label>
+            <textarea class="input" rows="3" oninput="state.reviewState.body=this.value">${rv.body}</textarea>
+          </div>
+          <button class="btn btn-primary btn-block" onclick="state.reviewState.submitted=true;renderApp();">Submit Verified Review</button>
+        </div>`}
+    </div>`;
+}
+
+function renderScreen15() {
+  const upsell = getProd('p8');
+  return `
+    <div class="section" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="card" style="background:linear-gradient(135deg,#0F172A,#1E3A8A);color:#fff;">
+        <div style="font-size:11px;opacity:0.8;font-weight:700;">WATTLY RETENTION HUB</div>
+        <div style="font-size:15px;font-weight:800;margin-top:2px;">Your Electronics &amp; Warranties</div>
+        <div style="font-size:11.5px;color:#DBEAFE;margin-top:3px;">All GST invoices &amp; 1-tap re-orders stored in one place.</div>
+      </div>
+
+      <div>
+        <div class="section-title" style="margin-bottom:8px;">Past Orders &amp; Active Warranties</div>
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          ${state.pastOrders.map(po => {
+            const prod = getProd(po.productId);
+            return `
+              <div class="card">
+                <div style="display:flex;gap:10px;align-items:center;">
+                  <div style="width:52px;height:52px;background:#F8FAFC;border-radius:10px;display:flex;align-items:center;justify-content:center;">${getProductSVG(prod.id, 42)}</div>
+                  <div style="flex:1;">
+                    <div style="font-size:13px;font-weight:700;">${prod.name}</div>
+                    <div style="font-size:11px;color:var(--slate-500);">Ordered ${po.date} &bull; ${po.orderId}</div>
+                    <span class="badge badge-emerald" style="margin-top:4px;">🛡️ Warranty Active till ${po.warrantyUntil}</span>
+                  </div>
+                </div>
+                <div style="display:flex;gap:8px;margin-top:10px;">
+                  <button class="btn btn-sm btn-primary" style="flex:1;" onclick="addToCart('${prod.id}', true)">↻ Buy Again (${fmtINR(prod.price)})</button>
+                  <button class="btn btn-sm btn-outline" onclick="showToast('GST Invoice PDF ready for ${po.orderId}')">🧾 GST Invoice</button>
+                </div>
+              </div>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <!-- Accessory & Upgrade Prompt -->
+      <div class="card" style="background:#FFFBEB;border-color:#FDE68A;">
+        <div style="font-size:11px;font-weight:800;color:#B45309;margin-bottom:4px;">💡 PERSONALIZED UPGRADE PROMPT</div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <div style="width:50px;height:50px;background:#fff;border-radius:9px;display:flex;align-items:center;justify-content:center;">${getProductSVG(upsell.id, 42)}</div>
+          <div style="flex:1;">
+            <div style="font-size:12.5px;font-weight:700;">${upsell.name}</div>
+            <div style="font-size:11.5px;color:var(--slate-700);">Member offer: <strong>${fmtINR(upsell.price)}</strong> &bull; 2Y On-Site Warranty</div>
+          </div>
+          <button class="btn btn-sm btn-dark" onclick="goScreen(7,{productId:'${upsell.id}', fromSEM:false})">View</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ==========================================================================
+   7. MASTER RENDER & CONTROL BAR SYNC
+   ========================================================================== */
+
+function renderApp() {
+  const s = state.screen;
+  const meta = SCREENS.find(x => x.id === s);
+
+  // Sync Outer Header
+  document.getElementById('currentScreenLabel').textContent = `${meta.num} - ${meta.name}`;
+  document.getElementById('screenJumpSelect').value = String(s);
+
+  // Toggle DM class on body
+  document.body.classList.toggle('dm-on', state.dmInspector);
+  document.getElementById('dmPanel').classList.toggle('visible', state.dmInspector);
+  document.getElementById('dmToggleBtn').classList.toggle('active', state.dmInspector);
+  document.getElementById('dmToggleBtn').setAttribute('aria-checked', String(state.dmInspector));
+  document.getElementById('dmStateText').textContent = state.dmInspector ? 'ON' : 'OFF';
+
+  renderTopBar();
+  renderFooter();
+
+  const renderers = {
+    1: renderScreen01, 2: renderScreen02, 3: renderScreen03, 4: renderScreen04,
+    5: renderScreen05, 6: renderScreen06, 7: renderScreen07, 8: renderScreen08,
+    9: renderScreen09, 10: renderScreen10, 11: renderScreen11, 12: renderScreen12,
+    13: renderScreen13, 14: renderScreen14, 15: renderScreen15
+  };
+  document.getElementById('appScroll').innerHTML = renderers[s]();
+
+  if (state.dmInspector) renderDMInspector();
+
+  // Keep search input focused when on screen 6
+  if (s === 6) {
+    const inp = document.getElementById('liveSearchInput');
+    if (inp && document.activeElement !== inp) {
+      inp.focus();
+      inp.setSelectionRange(inp.value.length, inp.value.length);
+    }
+  }
+}
+
+/* Initialize Dropdown & Event Listeners */
+(function init() {
+  const sel = document.getElementById('screenJumpSelect');
+  sel.innerHTML = SCREENS.map(s => `<option value="${s.id}">${s.num} - ${s.name}</option>`).join('');
+  sel.addEventListener('change', (e) => goScreen(Number(e.target.value)));
+
+  document.getElementById('prevScreenBtn').addEventListener('click', () => {
+    goScreen(state.screen > 1 ? state.screen - 1 : 15);
+  });
+  document.getElementById('nextScreenBtn').addEventListener('click', () => {
+    goScreen(state.screen < 15 ? state.screen + 1 : 1);
+  });
+
+  const dmBtn = document.getElementById('dmToggleBtn');
+  const toggleDM = () => {
+    state.dmInspector = !state.dmInspector;
+    renderApp();
+  };
+  dmBtn.addEventListener('click', toggleDM);
+  dmBtn.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleDM(); }
+  });
+
+  renderApp();
+})();
+</script>
+</body>
+</html>
