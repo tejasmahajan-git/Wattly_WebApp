@@ -673,14 +673,95 @@
     cursor: text;
   }
 
-  /* Hero Banner */
+  /* Hero Carousel */
+  .hero-carousel {
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .hero-track {
+    display: flex;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+  .hero-slide {
+    min-width: 100%;
+    width: 100%;
+    flex-shrink: 0;
+  }
   .hero-banner {
     background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 65%, #2563EB 100%);
     color: #fff;
     border-radius: 16px;
-    padding: 16px;
+    padding: 15px 15px 28px;
     position: relative;
     overflow: hidden;
+    min-height: 146px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .hero-banner-sponsored-1 {
+    background: linear-gradient(135deg, #451A03 0%, #92400E 55%, #D97706 100%);
+  }
+  .hero-banner-sponsored-2 {
+    background: linear-gradient(135deg, #1E1B4B 0%, #3730A3 55%, #4F46E5 100%);
+  }
+  .hero-banner .ad-badge-dm {
+    top: 6px;
+    right: 8px;
+  }
+  body.dm-on .hero-banner.ad-slot {
+    outline-offset: -2px;
+  }
+  .hero-controls {
+    position: absolute;
+    bottom: 8px;
+    left: 14px;
+    right: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 6;
+    pointer-events: none;
+  }
+  .hero-dots {
+    display: flex;
+    gap: 5px;
+    pointer-events: auto;
+  }
+  .hero-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    border: none;
+    background: rgba(255, 255, 255, 0.38);
+    cursor: pointer;
+    padding: 0;
+    transition: all 0.2s;
+  }
+  .hero-dot.active {
+    width: 18px;
+    background: #FFFFFF;
+  }
+  .hero-arrows {
+    display: flex;
+    gap: 5px;
+    pointer-events: auto;
+  }
+  .hero-arrow-btn {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.35);
+    background: rgba(15, 23, 42, 0.45);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
   }
   .hero-pill {
     display: inline-block;
@@ -1051,6 +1132,25 @@ function getProductSVG(id, size = 86) {
       <circle cx="36" cy="68" r="9" fill="#0F172A" stroke="#475569" stroke-width="2"/>
       <rect x="60" y="56" width="12" height="24" rx="3" fill="#0F172A"/>
       <rect x="76" y="56" width="12" height="24" rx="3" fill="#0F172A"/>
+    </svg>`,
+    p12: `<svg width="${size}" height="${size}" viewBox="0 0 100 100" fill="none">
+      <ellipse cx="50" cy="54" rx="28" ry="22" fill="#FACC15" stroke="#CA8A04" stroke-width="2"/>
+      <ellipse cx="50" cy="46" rx="26" ry="12" fill="#FEF08A"/>
+      <path d="M24 52 H76" stroke="#0F172A" stroke-width="2"/>
+      <circle cx="50" cy="64" r="3" fill="#10B981"/>
+      <circle cx="37" cy="24" r="8" fill="#0F172A"/>
+      <rect x="35" y="27" width="4" height="12" rx="2" fill="#FACC15"/>
+      <circle cx="63" cy="24" r="8" fill="#0F172A"/>
+      <rect x="61" y="27" width="4" height="12" rx="2" fill="#FACC15"/>
+    </svg>`,
+    p13: `<svg width="${size}" height="${size}" viewBox="0 0 100 100" fill="none">
+      <rect x="22" y="30" width="56" height="46" rx="16" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+      <rect x="28" y="36" width="44" height="16" rx="8" fill="#1E293B"/>
+      <path d="M36 62 H64" stroke="#38BDF8" stroke-width="3" stroke-linecap="round"/>
+      <ellipse cx="38" cy="24" rx="8" ry="6" fill="#0284C7"/>
+      <rect x="36" y="28" width="4" height="10" rx="2" fill="#38BDF8"/>
+      <ellipse cx="62" cy="24" rx="8" ry="6" fill="#0284C7"/>
+      <rect x="60" y="28" width="4" height="10" rx="2" fill="#38BDF8"/>
     </svg>`
   };
   return svgs[id] || svgs.p1;
@@ -1064,7 +1164,7 @@ const PRODUCTS = [
     category: 'audio',
     subCategory: 'earbuds',
     articleType: 'anc-under-2000',
-    categoryLabel: 'Earbuds',
+    categoryLabel: 'Wireless Earbuds',
     price: 1799,
     mrp: 4999,
     rating: 4.5,
@@ -1105,7 +1205,7 @@ const PRODUCTS = [
     category: 'audio',
     subCategory: 'earbuds',
     articleType: 'anc-under-2000',
-    categoryLabel: 'Earbuds',
+    categoryLabel: 'Wireless Earbuds',
     price: 1999,
     mrp: 5990,
     rating: 4.3,
@@ -1138,13 +1238,50 @@ const PRODUCTS = [
     ]
   },
   {
+    id: 'p12',
+    name: 'realme Buds T310 46dB ANC',
+    brand: 'realme',
+    category: 'audio',
+    subCategory: 'earbuds',
+    articleType: 'anc-under-2000',
+    categoryLabel: 'Wireless Earbuds',
+    price: 1899,
+    mrp: 3999,
+    rating: 4.4,
+    reviews: 2940,
+    seller: 'realme Official Store',
+    sellerRating: '4.7',
+    deliveryDays: 1,
+    deliveryText: 'Tomorrow by 9 PM',
+    verifiedSpec: true,
+    shortSpec: '46dB Hybrid ANC • 40h Play • 12.4mm',
+    specs: [
+      ['Noise Cancellation', '46dB Hybrid ANC (3-Level)'],
+      ['Total Playback', '40 Hours (10m = 5h Fast Charge)'],
+      ['Driver Size', '12.4mm Dynamic Bass Driver'],
+      ['Mic & Calls', '6-Mic AI Call Noise Reduction'],
+      ['Water Resistance', 'IP55 Dust & Water'],
+      ['Warranty', '1 Year realme India']
+    ],
+    compareWith: 'p1',
+    reviewsList: [
+      { user: 'Aditya P. (Pune)', rating: 5, tag: 'Verified Spec Match', text: '46dB ANC and 360° spatial audio feel great at ₹1,899.' }
+    ],
+    qas: [
+      { q: 'Does it work with the realme Link app?', a: 'Yes, supports full EQ and ANC customization via realme Link.' }
+    ],
+    faqs: [
+      { q: 'Does realme Buds T310 support dual device connection?', a: 'Yes, Bluetooth 5.4 supports simultaneous dual-device switching.' }
+    ]
+  },
+  {
     id: 'p3',
     name: 'OnePlus Nord Buds 3 Pro',
     brand: 'OnePlus',
     category: 'audio',
     subCategory: 'earbuds',
     articleType: 'anc-premium',
-    categoryLabel: 'Earbuds',
+    categoryLabel: 'Wireless Earbuds',
     price: 2799,
     mrp: 3299,
     rating: 4.6,
@@ -1154,6 +1291,7 @@ const PRODUCTS = [
     deliveryDays: 1,
     deliveryText: 'Tomorrow by 9 PM',
     verifiedSpec: true,
+    sponsored: true,
     shortSpec: '49dB Adaptive ANC • 12.4mm Driver • BT 5.4',
     specs: [
       ['Noise Cancellation', '49dB Adaptive Hybrid ANC'],
@@ -1173,6 +1311,40 @@ const PRODUCTS = [
     faqs: [
       { q: 'What makes 49dB Adaptive ANC better than standard ANC?', a: 'It auto-adjusts cancellation intensity based on ambient decibels to save battery and prevent ear pressure.' }
     ]
+  },
+  {
+    id: 'p13',
+    name: 'Boult Z40 Pro ANC',
+    brand: 'Boult',
+    category: 'audio',
+    subCategory: 'earbuds',
+    articleType: 'anc-under-2000',
+    categoryLabel: 'ANC Earbuds',
+    price: 1599,
+    mrp: 5499,
+    rating: 4.3,
+    reviews: 4110,
+    seller: 'Boult Audio Official',
+    sellerRating: '4.6',
+    deliveryDays: 1,
+    deliveryText: 'Tomorrow by 9 PM',
+    verifiedSpec: true,
+    sponsored: true,
+    shortSpec: '32dB ANC • 100h Play • Quad Mic',
+    specs: [
+      ['Noise Cancellation', '32dB Active Noise Cancellation'],
+      ['Total Playback', '100 Hours (Type-C Lightning Charge)'],
+      ['Driver Size', '13mm BoomX Drivers'],
+      ['Mic & Calls', 'Quad Mic Zen ENC'],
+      ['Water Resistance', 'IPX5 Water Resistant'],
+      ['Warranty', '1 Year Boult India']
+    ],
+    compareWith: 'p1',
+    reviewsList: [
+      { user: 'Sagar K. (Indore)', rating: 4, tag: 'Verified Buyer', text: 'Solid battery life and decent ANC for the ₹1,599 price point.' }
+    ],
+    qas: [{ q: 'Is gaming low latency supported?', a: 'Yes, 45ms Combat Gaming Mode is built in.' }],
+    faqs: [{ q: 'Does it include Type-C fast charging?', a: 'Yes, 10 minutes charge gives up to 120 minutes playback.' }]
   },
   {
     id: 'p4',
@@ -1564,6 +1736,7 @@ const state = {
   screen: 1,
   dmInspector: false,
   arrivedFromSEM: false,
+  heroSlide: 0,
   selectedProductId: 'p1',
   pdpViewIdx: 0,
   pdpPin: '400001',
@@ -1890,11 +2063,11 @@ function getDMTelemetry() {
       slug: plpData.fullUrl,
       h1: plpData.displayTitle,
       metaTitle: `${plpData.displayTitle} — Verified Specs | Wattly`,
-      schema: ['ItemList', 'BreadcrumbList', 'OfferCatalog', 'Sponsored Ad Pos #2'],
+      schema: ['ItemList', 'BreadcrumbList', 'OfferCatalog', 'Sponsored Ads Pos #1 & #4'],
       canonical: plpData.indexable
         ? `INDEXABLE (index, follow) • Canonical: ${plpData.canonicalUrl}`
         : `NOINDEX, FOLLOW (Faceted Filter/Sort) • Canonical → ${plpData.canonicalUrl}`,
-      sem: 'High-Intent SEO Category Hub + Google Search Dynamic Ad Target'
+      sem: 'High-Intent SEO Category Hub + Native Sponsored Ads at Pos #1 & #4'
     };
   }
   if (s === 6) return {
@@ -1902,9 +2075,9 @@ function getDMTelemetry() {
     slug: `wattly.in/search?q=${encodeURIComponent(state.searchText || 'earbuds')}`,
     h1: 'Search Verified Electronics',
     metaTitle: 'Search Results | Wattly India',
-    schema: ['noindex, follow (Internal Site Search Best Practice)'],
+    schema: ['noindex, follow (Internal Site Search)', 'Sponsored Search Ads Pos #1 & #4'],
     canonical: 'Meta Robots: noindex, follow (Prevents crawl budget waste)',
-    sem: 'Typo-Tolerance + Zero-Result Demand Capture -> Feeds Inventory & SEM Negatives'
+    sem: 'Typo-Tolerance + Sponsored Search Grid (Pos #1 & #4) + Zero-Result Demand Capture'
   };
   if (s === 7) {
     const p = getProd(state.selectedProductId);
@@ -2331,9 +2504,29 @@ function renderScreen02() {
     </div>`;
 }
 
+function setHeroSlide(idx) {
+  state.heroSlide = (idx + 3) % 3;
+  const track = document.getElementById('heroTrack');
+  if (track) track.style.transform = `translateX(-${state.heroSlide * 100}%)`;
+  document.querySelectorAll('.hero-dot').forEach((d, i) => d.classList.toggle('active', i === state.heroSlide));
+  const counter = document.getElementById('heroSlideNum');
+  if (counter) counter.textContent = `${state.heroSlide + 1}/3`;
+}
+
+function handleHeroSwipeStart(e) {
+  window._heroTouchX = e.touches ? e.touches[0].clientX : e.clientX;
+}
+function handleHeroSwipeEnd(e) {
+  if (window._heroTouchX === undefined) return;
+  const endX = e.changedTouches ? e.changedTouches[0].clientX : e.clientX;
+  const diff = endX - window._heroTouchX;
+  window._heroTouchX = undefined;
+  if (Math.abs(diff) > 35) setHeroSlide(diff < 0 ? state.heroSlide + 1 : state.heroSlide - 1);
+}
+
 function renderScreen03() {
   const categories = [
-    { icon: '🎧', label: 'Earbuds', preset: { title: 'Best ANC Earbuds Under ₹2,000', baseSlug: '/audio/earbuds/anc-under-2000', breadcrumbs: ['Home', 'Audio', 'Earbuds'], category: 'audio', priceTier: 'all' } },
+    { icon: '🎧', label: 'Earbuds', preset: { title: 'Wireless ANC Earbuds', baseSlug: '/audio/earbuds/anc-earbuds', breadcrumbs: ['Home', 'Audio', 'Earbuds'], category: 'audio', priceTier: 'all' } },
     { icon: '⌚', label: 'Smartwatches', preset: { title: 'Calling Smartwatches', baseSlug: '/wearables/smartwatches', breadcrumbs: ['Home', 'Wearables', 'Smartwatches'], category: 'wearables', priceTier: 'all' } },
     { icon: '📱', label: '5G Phones', preset: { title: 'Verified 5G Smartphones', baseSlug: '/phones/5g-smartphones', breadcrumbs: ['Home', 'Phones', '5G'], category: 'phones', priceTier: 'all' } },
     { icon: '🔋', label: 'Power Banks', preset: { title: 'Fast-Charge Power Banks', baseSlug: '/accessories/power-banks', breadcrumbs: ['Home', 'Accessories', 'Power Banks'], category: 'accessories', searchQuery: 'PowerCore' } },
@@ -2345,24 +2538,93 @@ function renderScreen03() {
   ];
 
   const verifiedPicks = ['p1', 'p6', 'p7', 'p4'].map(getProd);
+  const p1 = getProd('p1');
   const p2 = getProd('p2');
+  const p5 = getProd('p5');
 
   return `
     <div class="section" style="display:flex;flex-direction:column;gap:14px;">
       <!-- Search Trigger -->
       <div class="search-trigger" onclick="goScreen(6)">
         <span>🔍</span>
-        <span>Search earbuds, 65W GaN, smartwatch...</span>
+        <span>Search wireless earbuds, 65W GaN, smartwatch...</span>
       </div>
 
-      <!-- Festive Hero Banner -->
-      <div class="hero-banner">
-        <div class="hero-pill">✨ DIWALI / TECH UTSAV SALE &bull; LIVE</div>
-        <div style="font-size:17px;font-weight:800;line-height:1.25;">Verified Tech. Zero Spec Gimmicks.</div>
-        <div style="font-size:11.5px;color:#DBEAFE;margin-top:4px;">Extra 10% Instant Bank Discount + No-Cost EMI + 100% GST Invoice</div>
-        <div style="display:flex;gap:8px;margin-top:11px;">
-          <button class="btn btn-sm" style="background:#fff;color:var(--slate);" onclick="openPLPPreset({title:'Best ANC Earbuds Under ₹2,000 in India', baseSlug:'/audio/earbuds/anc-under-2000', breadcrumbs:['Home','Audio','Earbuds','ANC Under ₹2,000'], category:'audio', priceTier:'under2000'})">Shop Under ₹2,000</button>
-          <button class="btn btn-sm" style="background:rgba(255,255,255,0.16);color:#fff;" onclick="goScreen(4)">Browse Tree &rarr;</button>
+      <!-- Movable 3-Slide Diwali Tech Utsav & Sponsored Ads Carousel -->
+      <div class="hero-carousel" ontouchstart="handleHeroSwipeStart(event)" ontouchend="handleHeroSwipeEnd(event)">
+        <div class="hero-track" id="heroTrack" style="transform:translateX(-${state.heroSlide * 100}%);">
+          <!-- Slide 1: Diwali Tech Utsav Hero -->
+          <div class="hero-slide">
+            <div class="hero-banner">
+              <div>
+                <div class="hero-pill">✨ DIWALI / TECH UTSAV SALE &bull; LIVE</div>
+                <div style="font-size:16.5px;font-weight:800;line-height:1.25;">Verified Tech. Zero Spec Gimmicks.</div>
+                <div style="font-size:11.5px;color:#DBEAFE;margin-top:4px;">Extra 10% Instant Bank Discount + No-Cost EMI + GST Invoice</div>
+              </div>
+              <div style="display:flex;gap:8px;margin-top:10px;">
+                <button class="btn btn-sm" style="background:#fff;color:var(--slate);" onclick="openPLPPreset({title:'Best ANC Earbuds Under ₹2,000 in India', baseSlug:'/audio/earbuds/anc-under-2000', breadcrumbs:['Home','Audio','Earbuds','ANC Under ₹2,000'], category:'audio', priceTier:'under2000'})">Shop Under ₹2,000</button>
+                <button class="btn btn-sm" style="background:rgba(255,255,255,0.16);color:#fff;" onclick="goScreen(4)">Browse Tree &rarr;</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Slide 2: Sponsored Diwali Ad (Noise) -->
+          <div class="hero-slide">
+            <div class="hero-banner hero-banner-sponsored-1 ad-slot" style="cursor:pointer;" onclick="goScreen(7,{productId:'p1', fromSEM:false})">
+              <span class="ad-badge-dm">AD-READY: HERO SLIDE #2</span>
+              <div style="display:flex;gap:10px;align-items:center;">
+                <div style="flex:1;min-width:0;">
+                  <div style="display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.35);color:#FEF3C7;font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:999px;margin-bottom:5px;">
+                    SPONSORED &bull; DIWALI UTSAV AD
+                  </div>
+                  <div style="font-size:15.5px;font-weight:800;line-height:1.2;">${p1.name} &mdash; ${fmtINR(p1.price)}</div>
+                  <div style="font-size:11px;color:#FDE68A;margin-top:3px;">40dB Hybrid ANC &bull; 45h Playback &bull; Flat 64% Diwali Off</div>
+                </div>
+                <div style="width:68px;height:68px;background:rgba(255,255,255,0.94);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                  ${getProductSVG('p1', 56)}
+                </div>
+              </div>
+              <div style="margin-top:8px;">
+                <span class="btn btn-sm" style="background:#fff;color:#78350F;padding:5px 10px;">Grab Festive Deal &rarr;</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Slide 3: Sponsored Diwali Ad (Nothing Phone 2a) -->
+          <div class="hero-slide">
+            <div class="hero-banner hero-banner-sponsored-2 ad-slot" style="cursor:pointer;" onclick="goScreen(7,{productId:'p5', fromSEM:false})">
+              <span class="ad-badge-dm">AD-READY: HERO SLIDE #3</span>
+              <div style="display:flex;gap:10px;align-items:center;">
+                <div style="flex:1;min-width:0;">
+                  <div style="display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.35);color:#E0E7FF;font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:999px;margin-bottom:5px;">
+                    SPONSORED &bull; DIWALI BRAND DEAL
+                  </div>
+                  <div style="font-size:15.5px;font-weight:800;line-height:1.2;">${p5.name} &mdash; ${fmtINR(p5.price)}</div>
+                  <div style="font-size:11px;color:#C7D2FE;margin-top:3px;">120Hz AMOLED &bull; Zero Bloatware &bull; No-Cost EMI ₹4,000/mo</div>
+                </div>
+                <div style="width:68px;height:68px;background:rgba(255,255,255,0.94);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                  ${getProductSVG('p5', 56)}
+                </div>
+              </div>
+              <div style="margin-top:8px;">
+                <span class="btn btn-sm" style="background:#fff;color:#312E81;padding:5px 10px;">Inspect Sponsored Offer &rarr;</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Carousel Controls -->
+        <div class="hero-controls">
+          <div class="hero-dots">
+            <button class="hero-dot ${state.heroSlide===0?'active':''}" onclick="setHeroSlide(0)" aria-label="Slide 1"></button>
+            <button class="hero-dot ${state.heroSlide===1?'active':''}" onclick="setHeroSlide(1)" aria-label="Slide 2"></button>
+            <button class="hero-dot ${state.heroSlide===2?'active':''}" onclick="setHeroSlide(2)" aria-label="Slide 3"></button>
+          </div>
+          <div class="hero-arrows">
+            <span id="heroSlideNum" style="font-size:10px;color:rgba(255,255,255,0.85);font-weight:700;align-self:center;margin-right:3px;">${state.heroSlide + 1}/3</span>
+            <button class="hero-arrow-btn" onclick="setHeroSlide(state.heroSlide - 1)" aria-label="Previous Slide">&lsaquo;</button>
+            <button class="hero-arrow-btn" onclick="setHeroSlide(state.heroSlide + 1)" aria-label="Next Slide">&rsaquo;</button>
+          </div>
         </div>
       </div>
 
@@ -2410,16 +2672,18 @@ function renderScreen03() {
     </div>`;
 }
 
-function renderProdCardHTML(p, isSponsoredSlot = false) {
+function renderProdCardHTML(p, sponsoredPos = 0) {
   const off = Math.round(((p.mrp - p.price) / p.mrp) * 100);
+  const isSponsoredSlot = Boolean(sponsoredPos);
+  const posLabel = typeof sponsoredPos === 'number' ? `POS #${sponsoredPos}` : 'SPONSORED';
   return `
     <div class="prod-card ${isSponsoredSlot ? 'ad-slot' : ''}" onclick="goScreen(7,{productId:'${p.id}', fromSEM:false})">
-      ${isSponsoredSlot ? '<span class="ad-badge-dm">AD-READY: PLP POS #2</span>' : ''}
+      ${isSponsoredSlot ? `<span class="ad-badge-dm">AD-READY: ${posLabel}</span>` : ''}
       <div class="prod-thumb">
         ${getProductSVG(p.id, 78)}
         ${isSponsoredSlot
           ? '<span class="badge badge-amber" style="position:absolute;top:6px;left:6px;font-size:9px;">Sponsored</span>'
-          : '<span class="badge badge-emerald" style="position:absolute;top:6px;left:6px;font-size:9px;">✓ Verified</span>'}
+          : '<span class="badge badge-emerald" style="position:absolute;top:6px;left:6px;font-size:9px;">✓ Wattly Verified</span>'}
       </div>
       <div class="prod-name">${p.name}</div>
       <div class="prod-spec-mini">${p.shortSpec}</div>
@@ -2482,8 +2746,8 @@ function renderScreen05() {
   const p = state.plp;
   const brands = ['all', ...new Set(PRODUCTS.filter(x => p.category === 'all' || x.category === p.category).map(x => x.brand))];
 
-  // Position #2 sponsored slot logic
-  const gridCards = list.map((item, idx) => renderProdCardHTML(item, idx === 1));
+  // Position #1 (Top Left) and Position #4 (Row 2 Right) are Sponsored ad slots; #2 & #3 are Organic
+  const gridCards = list.map((item, idx) => renderProdCardHTML(item, idx === 0 ? 1 : (idx === 3 ? 4 : 0)));
 
   return `
     <div class="section" style="display:flex;flex-direction:column;gap:10px;">
@@ -2564,9 +2828,9 @@ function renderScreen06() {
       <div>
         <div style="font-size:11px;font-weight:700;color:var(--slate-500);margin-bottom:5px;">TRY TYPING OR TAP A TEST QUERY:</div>
         <div class="chip-row">
+          <button class="chip" onclick="state.searchText='wireless earbuds';renderApp();">Search: "wireless earbuds"</button>
           <button class="chip" onclick="state.searchText='earbds';renderApp();">Typo: "earbds"</button>
           <button class="chip" onclick="state.searchText='smartwach';renderApp();">Typo: "smartwach"</button>
-          <button class="chip" onclick="state.searchText='chager';renderApp();">Typo: "chager"</button>
           <button class="chip" onclick="state.searchText='ps5 pro';renderApp();">Zero-Result: "ps5 pro"</button>
         </div>
       </div>
@@ -2584,13 +2848,13 @@ function renderSearchBodyHTML(q, corrected, results) {
         <div>
           <div class="section-title" style="margin-bottom:8px;">🔥 Trending Searches in India</div>
           <div style="display:flex;flex-wrap:wrap;gap:7px;">
-            ${['ANC Earbuds', '65W GaN', 'PowerCore 20000', 'Amazfit', 'Air Fryer'].map(t => `
+            ${['Wireless Earbuds', '65W GaN', 'PowerCore 20000', 'Amazfit', 'Air Fryer'].map(t => `
               <button class="chip" onclick="state.searchText='${t}';renderApp();">${t}</button>`).join('')}
           </div>
         </div>
         <div class="card">
           <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;">Autosuggest Ready</div>
-          <div style="font-size:11.5px;color:var(--slate-500);">Wattly search handles spelling mistakes (<em>earbds &rarr; earbuds</em>) and captures zero-result demand for new SKUs.</div>
+          <div style="font-size:11.5px;color:var(--slate-500);">Wattly search handles spelling mistakes (<em>earbds &rarr; earbuds</em>), displays Sponsored &amp; Verified badges, and captures zero-result demand.</div>
         </div>
       </div>`;
   }
@@ -2602,17 +2866,13 @@ function renderSearchBodyHTML(q, corrected, results) {
           <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px 10px;font-size:12px;">
             Showing results for <strong style="color:var(--blue)">"${corrected}"</strong> (typo corrected from <em>"${q}"</em>)
           </div>` : ''}
-        <div style="font-size:11.5px;font-weight:700;color:var(--slate-500);">${results.length} VERIFIED MATCHES</div>
-        ${results.map(p => `
-          <div class="card" style="display:flex;gap:10px;align-items:center;cursor:pointer;" onclick="goScreen(7,{productId:'${p.id}', fromSEM:false})">
-            <div style="width:52px;height:52px;background:#F8FAFC;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${getProductSVG(p.id, 44)}</div>
-            <div style="flex:1;min-width:0;">
-              <div style="font-size:13px;font-weight:700;">${p.name}</div>
-              <div style="font-size:11px;color:var(--slate-500);">${p.shortSpec}</div>
-              <div style="font-size:12.5px;font-weight:800;margin-top:2px;">${fmtINR(p.price)} <span class="rating-pill" style="margin-left:4px;">${p.rating} ★</span></div>
-            </div>
-            <span style="color:var(--blue);font-weight:700;">&rarr;</span>
-          </div>`).join('')}
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:11.5px;font-weight:700;color:var(--slate-500);">${results.length} MATCHING PRODUCTS</span>
+          <span style="font-size:10.5px;color:var(--slate-500);font-weight:600;">Pos #1 &amp; #4: Sponsored</span>
+        </div>
+        <div class="grid-2">
+          ${results.map((p, idx) => renderProdCardHTML(p, idx === 0 ? 1 : (idx === 3 ? 4 : 0))).join('')}
+        </div>
       </div>`;
   }
 
