@@ -2052,9 +2052,9 @@ function getDMTelemetry() {
     slug: `wattly.in${TAXONOMY.find(c => c.id === state.expandedTaxCat)?.slug || '/categories'}`,
     h1: 'Explore Verified Electronics Categories',
     metaTitle: 'Electronics Categories & Buying Guides | Wattly India (53 chars)',
-    schema: ['SiteNavigationElement', 'BreadcrumbList (3-Level SEO Taxonomy)'],
+    schema: ['SiteNavigationElement', 'BreadcrumbList (3-Level SEO Taxonomy)', 'Tall Brand Tile (₹220 CPM)'],
     canonical: 'Self-referencing canonical per taxonomy node (index, follow)',
-    sem: 'Hub-and-Spoke Internal Link Architecture (Category → Sub-Cat → Article)'
+    sem: 'Hub-and-Spoke Internal Link Tree + Vertical Tall Brand Tile (Open Auction ₹220 CPM)'
   };
   if (s === 5) {
     const plpData = computePLPData();
@@ -2701,6 +2701,15 @@ function renderProdCardHTML(p, sponsoredPos = 0) {
 }
 
 function renderScreen04() {
+  const brandTileMap = {
+    'audio': { pid: 'p3', headline: 'OnePlus Audio Fest', sub: '49dB Adaptive ANC', bg: 'linear-gradient(180deg, #0F172A 0%, #1E3A8A 65%, #2563EB 100%)' },
+    'wearables-phones': { pid: 'p5', headline: 'Nothing Clean 5G', sub: '120Hz AMOLED • No Ads', bg: 'linear-gradient(180deg, #1E1B4B 0%, #3730A3 65%, #4F46E5 100%)' },
+    'power-laptop': { pid: 'p6', headline: 'Anker Power Hub', sub: 'Flight-Safe 20,000mAh', bg: 'linear-gradient(180deg, #064E3B 0%, #047857 65%, #10B981 100%)' },
+    'home-appliances': { pid: 'p8', headline: 'Philips Kitchen Tech', sub: 'Rapid Air • 90% Less Fat', bg: 'linear-gradient(180deg, #451A03 0%, #92400E 65%, #D97706 100%)' }
+  };
+  const tileCfg = brandTileMap[state.expandedTaxCat] || brandTileMap['audio'];
+  const tileProd = getProd(tileCfg.pid);
+
   return `
     <div class="section" style="display:flex;flex-direction:column;gap:10px;">
       <div class="card" style="background:#EFF6FF;border-color:#BFDBFE;">
@@ -2710,34 +2719,69 @@ function renderScreen04() {
         </div>
       </div>
 
-      ${TAXONOMY.map(cat => {
-        const isOpen = state.expandedTaxCat === cat.id;
-        return `
-          <div class="card" style="padding:0;overflow:hidden;">
-            <button style="width:100%;background:${isOpen ? '#0F172A' : '#FFFFFF'};color:${isOpen ? '#FFFFFF' : 'var(--slate)'};border:none;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-weight:800;font-size:13.5px;"
-              onclick="state.expandedTaxCat='${cat.id}';renderApp();">
-              <span>L1: ${cat.name} <span style="font-size:11px;font-weight:500;opacity:0.75;">(${cat.slug})</span></span>
-              <span>${isOpen ? '▾' : '▸'}</span>
-            </button>
-            ${isOpen ? `
-              <div style="padding:10px 12px;display:flex;flex-direction:column;gap:10px;background:#F8FAFC;">
-                ${cat.subs.map(sub => `
-                  <div style="background:#fff;border:1px solid #E2E8F0;border-radius:11px;padding:10px;">
-                    <div style="font-size:12px;font-weight:800;color:var(--slate-700);margin-bottom:6px;">
-                      L2: ${sub.name} <span style="font-family:monospace;font-size:10.5px;color:var(--blue);">${sub.slug}</span>
-                    </div>
-                    <div style="display:flex;flex-direction:column;gap:6px;">
-                      ${sub.articles.map(art => `
-                        <button class="btn btn-outline btn-sm" style="justify-content:space-between;text-align:left;padding:8px 10px;"
-                          onclick='openPLPPreset({title:"${art.name} in India", baseSlug:"${art.slug}", breadcrumbs:["Home","${cat.name}","${sub.name}","${art.name}"], category:"${art.filter.category}", priceTier:"${art.filter.priceMax ? 'under2000' : 'all'}", searchQuery:"${art.filter.search || ''}"})'>
-                          <span><strong>L3:</strong> ${art.name}</span>
-                          <span style="font-family:monospace;font-size:10px;color:var(--emerald);">${art.slug} &rarr;</span>
-                        </button>`).join('')}
-                    </div>
-                  </div>`).join('')}
-              </div>` : ''}
-          </div>`;
-      }).join('')}
+      <!-- 2-Column Split: Left Category Tree + Right Vertical Tall Brand Tile -->
+      <div style="display:flex;gap:9px;align-items:flex-start;">
+        <!-- Left: Interactive 3-Level Tree -->
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;">
+          ${TAXONOMY.map(cat => {
+            const isOpen = state.expandedTaxCat === cat.id;
+            return `
+              <div class="card" style="padding:0;overflow:hidden;">
+                <button style="width:100%;background:${isOpen ? '#0F172A' : '#FFFFFF'};color:${isOpen ? '#FFFFFF' : 'var(--slate)'};border:none;padding:10px 10px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-weight:800;font-size:12px;text-align:left;gap:4px;"
+                  onclick="state.expandedTaxCat='${cat.id}';renderApp();">
+                  <span style="min-width:0;line-height:1.25;">L1: ${cat.name} <span style="font-size:9.5px;font-weight:500;opacity:0.75;display:block;">${cat.slug}</span></span>
+                  <span style="flex-shrink:0;">${isOpen ? '▾' : '▸'}</span>
+                </button>
+                ${isOpen ? `
+                  <div style="padding:8px;display:flex;flex-direction:column;gap:8px;background:#F8FAFC;">
+                    ${cat.subs.map(sub => `
+                      <div style="background:#fff;border:1px solid #E2E8F0;border-radius:10px;padding:8px;">
+                        <div style="font-size:11px;font-weight:800;color:var(--slate-700);margin-bottom:5px;line-height:1.25;">
+                          L2: ${sub.name}
+                          <div style="font-family:monospace;font-size:9.5px;color:var(--blue);font-weight:600;word-break:break-all;">${sub.slug}</div>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:5px;">
+                          ${sub.articles.map(art => `
+                            <button class="btn btn-outline btn-sm" style="flex-direction:column;align-items:flex-start;text-align:left;padding:6px 8px;gap:2px;width:100%;"
+                              onclick='openPLPPreset({title:"${art.name} in India", baseSlug:"${art.slug}", breadcrumbs:["Home","${cat.name}","${sub.name}","${art.name}"], category:"${art.filter.category}", priceTier:"${art.filter.priceMax ? 'under2000' : 'all'}", searchQuery:"${art.filter.search || ''}"})'>
+                              <span style="font-size:11px;line-height:1.25;"><strong>L3:</strong> ${art.name}</span>
+                              <span style="font-family:monospace;font-size:9.5px;color:var(--emerald);word-break:break-all;">${art.slug} &rarr;</span>
+                            </button>`).join('')}
+                        </div>
+                      </div>`).join('')}
+                  </div>` : ''}
+              </div>`;
+          }).join('')}
+        </div>
+
+        <!-- Right: Vertical Tall Brand Tile (Sponsored Banner) -->
+        <aside class="ad-slot" style="width:122px;flex-shrink:0;border-radius:14px;background:${tileCfg.bg};color:#fff;padding:10px 9px;display:flex;flex-direction:column;justify-content:space-between;min-height:368px;cursor:pointer;box-shadow:0 8px 20px rgba(15,23,42,0.16);"
+          onclick="goScreen(7,{productId:'${tileProd.id}', fromSEM:false})">
+          <span class="ad-badge-dm" style="top:5px;right:4px;font-size:8px;padding:2px 5px;">TALL BRAND TILE</span>
+          <div>
+            <span class="badge badge-amber" style="font-size:9px;padding:2px 6px;margin-bottom:6px;">Sponsored</span>
+            <div style="font-size:9.5px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;opacity:0.85;">Brand Showcase</div>
+            <div style="font-size:12.5px;font-weight:800;line-height:1.2;margin-top:2px;">${tileCfg.headline}</div>
+          </div>
+
+          <div style="background:rgba(255,255,255,0.95);border-radius:11px;height:108px;display:flex;align-items:center;justify-content:center;margin:10px 0;">
+            ${getProductSVG(tileProd.id, 74)}
+          </div>
+
+          <div>
+            <div style="font-size:11px;font-weight:700;line-height:1.25;">${tileProd.name}</div>
+            <div style="font-size:10px;opacity:0.85;margin-top:2px;">${tileCfg.sub}</div>
+            <div style="display:flex;align-items:baseline;gap:4px;margin-top:6px;">
+              <span style="font-size:13.5px;font-weight:900;">${fmtINR(tileProd.price)}</span>
+              <span style="font-size:9.5px;text-decoration:line-through;opacity:0.7;">${fmtINR(tileProd.mrp)}</span>
+            </div>
+            <div style="font-size:9.5px;color:#A7F3D0;font-weight:700;margin-top:2px;">★ ${tileProd.rating} &bull; GST Incl.</div>
+            <div class="btn btn-sm btn-block" style="background:#fff;color:var(--slate);font-size:10.5px;padding:6px 8px;margin-top:8px;">
+              Shop Brand &rarr;
+            </div>
+          </div>
+        </aside>
+      </div>
     </div>`;
 }
 
